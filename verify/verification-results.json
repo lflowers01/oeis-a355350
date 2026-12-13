@@ -1,0 +1,342 @@
+{
+  "target": "oeis:a355350",
+  "script": "verify/check_a355350.py",
+  "started_utc": "2026-12-13T16:18:12Z",
+  "finished_utc": "2026-12-13T16:18:13Z",
+  "bounds": {
+    "n_max": 28,
+    "k_max": 6,
+    "jacobi_n_max": 22
+  },
+  "overall_passed": true,
+  "verification": {
+    "passed": true,
+    "part_a_laurent_and_paired": {
+      "N": 28,
+      "K": 6,
+      "M": 8,
+      "unit_inverse_exact": true,
+      "laurent_mismatches": 0,
+      "paired_mismatches": 0,
+      "laurent_vs_paired_mismatches": 0,
+      "partial_sum_pairing_mismatches": 0,
+      "passed": true
+    },
+    "part_a_stabilization_M_plus_1": {
+      "M": 9,
+      "passed": true
+    },
+    "part_bc_columns_and_recurrence": {
+      "oeis_reference_prefixes_match": {
+        "A000716": true,
+        "A023005": true,
+        "A355350_rows_0_to_10_clipped_to_K": true,
+        "A355350_rows_0_to_10_full_triangle_66_entries": true
+      },
+      "k1_p3_mismatches": 0,
+      "k2_p6_mismatches": 0,
+      "symbolic_theta_derivation_k_1_to_5_matches": true,
+      "c5_examples_1_to_6": [
+        6,
+        21,
+        41,
+        90,
+        141,
+        267
+      ],
+      "c5_examples_match": true,
+      "f5_eisenstein_5760_coeffs": {
+        "1": 7203,
+        "E2": -1470,
+        "E2^2": 25,
+        "E4": 2
+      },
+      "f5_eisenstein_match": true,
+      "f6_positive_coeffs_1_to_6": [
+        10,
+        44,
+        120,
+        296,
+        556,
+        1040
+      ],
+      "f6_quasimodular_match": true,
+      "f7_positive_coeffs_1_to_4": [
+        15,
+        85,
+        302,
+        855
+      ],
+      "f7_weight4_obstruction_det": 1536,
+      "f7_weight4_obstruction_match": true,
+      "scaled_operator_polynomials_Q_r_for_r_1_to_6": {
+        "1": [
+          1
+        ],
+        "2": [
+          -4
+        ],
+        "3": [
+          24,
+          8
+        ],
+        "4": [
+          -192,
+          -128
+        ],
+        "5": [
+          1920,
+          1856,
+          64
+        ],
+        "6": [
+          -23040,
+          -28416,
+          -2304
+        ]
+      },
+      "scaled_operator_polynomials_match": true,
+      "pairing_theta_polynomials_tilde_Q_r_for_r_1_to_6": {
+        "1": [
+          "1"
+        ],
+        "2": [
+          "-1"
+        ],
+        "3": [
+          "1",
+          "1/3"
+        ],
+        "4": [
+          "-1",
+          "-2/3"
+        ],
+        "5": [
+          "1",
+          "29/30",
+          "1/30"
+        ],
+        "6": [
+          "-1",
+          "-37/30",
+          "-1/10"
+        ]
+      },
+      "derived_F_k_over_A1_pow_k": {
+        "k=1": "1",
+        "k=2": "1",
+        "k=3": "1 + Sigma_1(x)",
+        "k=4": "1 + 3*Sigma_1(x)",
+        "k=5_sigma1_convolution": "1 + (59/10)*Sigma_1(x) + (27/10)*Sigma_1(x)^2 + (1/10)*x*Sigma_1'(x)",
+        "k=5_sigma3_linear": "1 + (49/8)*Sigma_1(x) - (5/4)*x*Sigma_1'(x) + (9/8)*Sigma_3(x)"
+      },
+      "k3_closed_form_mismatches": 0,
+      "k4_closed_form_mismatches": 0,
+      "k5_sigma1_conv_mismatches": 0,
+      "k5_sigma3_linear_mismatches": 0,
+      "f5_integrality_failures": 0,
+      "closed_forms_and_clipped_oeis_passed": true,
+      "general_all_k_recurrence_mismatches": 0,
+      "passed": true
+    },
+    "part_d_finite_qbinom_jacobi": {
+      "max_N": 22,
+      "cauchy_laurent_mismatches": 0,
+      "deriv_poly_mismatches": 0,
+      "multiplied_poly_mismatches": 0,
+      "cube_mod_xN_mismatches": 0,
+      "passed": true
+    }
+  },
+  "selftest_failing_control": {
+    "passed": true,
+    "all_perturbations_rejected": true,
+    "cases": [
+      {
+        "label": "interior_T_4_2_plus_1",
+        "perturbed_cell": [
+          4,
+          2
+        ],
+        "delta": 1,
+        "rejected_by_hanna_equation": true,
+        "laurent_mismatches": 69,
+        "paired_mismatches": 69,
+        "rejected_by_column_recurrence": true,
+        "general_recurrence_mismatches": 1,
+        "rejected_by_closed_forms_or_oeis": true,
+        "rejected": true
+      },
+      {
+        "label": "column5_T_12_5_minus_1",
+        "perturbed_cell": [
+          12,
+          5
+        ],
+        "delta": -1,
+        "rejected_by_hanna_equation": true,
+        "laurent_mismatches": 7,
+        "paired_mismatches": 7,
+        "rejected_by_column_recurrence": true,
+        "general_recurrence_mismatches": 1,
+        "rejected_by_closed_forms_or_oeis": true,
+        "rejected": true
+      },
+      {
+        "label": "boundary_T_28_6_plus_1",
+        "perturbed_cell": [
+          28,
+          6
+        ],
+        "delta": 1,
+        "rejected_by_hanna_equation": true,
+        "laurent_mismatches": 1,
+        "paired_mismatches": 1,
+        "rejected_by_column_recurrence": true,
+        "general_recurrence_mismatches": 1,
+        "rejected_by_closed_forms_or_oeis": false,
+        "rejected": true
+      }
+    ]
+  },
+  "table_T_n_k_n_0_to_14_k_1_to_6": {
+    "0": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "1": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "2": [
+      3,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "3": [
+      9,
+      6,
+      1,
+      0,
+      0,
+      0
+    ],
+    "4": [
+      22,
+      27,
+      10,
+      1,
+      0,
+      0
+    ],
+    "5": [
+      51,
+      98,
+      66,
+      15,
+      1,
+      0
+    ],
+    "6": [
+      108,
+      315,
+      340,
+      135,
+      21,
+      1
+    ],
+    "7": [
+      221,
+      918,
+      1495,
+      910,
+      246,
+      28
+    ],
+    "8": [
+      429,
+      2492,
+      5838,
+      5070,
+      2086,
+      413
+    ],
+    "9": [
+      810,
+      6372,
+      20805,
+      24543,
+      14280,
+      4284
+    ],
+    "10": [
+      1479,
+      15525,
+      68816,
+      106535,
+      83559,
+      35168
+    ],
+    "11": [
+      2640,
+      36280,
+      213945,
+      423390,
+      432930,
+      243208
+    ],
+    "12": [
+      4599,
+      81816,
+      630890,
+      1563705,
+      2033244,
+      1472261
+    ],
+    "13": [
+      7868,
+      178794,
+      1777222,
+      5426590,
+      8801268,
+      8003460
+    ],
+    "14": [
+      13209,
+      380051,
+      4809300,
+      17846283,
+      35550140,
+      39787111
+    ]
+  },
+  "spot_values_n_25_and_28": {
+    "25": [
+      1762462,
+      438616728,
+      47190819469,
+      900975542350,
+      9971546465010,
+      56037210810616
+    ],
+    "28": [
+      5590110,
+      2289213495,
+      397583202876,
+      10814722519965,
+      173353766755374,
+      1352439553020213
+    ]
+  }
+}

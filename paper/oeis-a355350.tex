@@ -1,0 +1,657 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black]{hyperref}
+\def\UrlBreaks{\do\/\do-\do\_\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\Urlmuskip=0mu plus 2mu\relax
+\hypersetup{
+  pdftitle={Resolution of Paul D. Hanna's Jacobi-Partition Conjectures and Higher-Column Quasimodular Divisor-Sum Formulas for OEIS A355350},
+  pdfauthor={Lucas Daniel Flowers},
+  pdfkeywords={colored partitions, Jacobi triple product, Jacobi cube identity, divisor-sum convolutions, formal power series, OEIS A355350, Lean 4, formal verification}
+}
+\emergencystretch=2em
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\llbracket}{\mathopen{[\![}}
+\newcommand{\rrbracket}{\mathclose{]\!]}}
+
+\title[Paul D. Hanna's Jacobi-Partition Conjectures on OEIS A355350]{Resolution of Paul D. Hanna's Jacobi-Partition Conjectures and Higher-Column Quasimodular Divisor-Sum Formulas for OEIS A355350}
+\author{Lucas Daniel Flowers}
+\address{Purdue University, West Lafayette, IN, USA}
+\email{flower58@purdue.edu}
+\thanks{AI assistance: Google Antigravity (\texttt{gemini-4-carbon} and \texttt{gemini-4-neon}, Google DeepMind) assisted with candidate screening, prior-art audits, mathematical derivations, computational checks, Lean~4 formalization, and manuscript drafting, and OpenAI Codex CLI (\texttt{gpt-6.2-sol}, OpenAI) performed pre-submission read-only editorial review under the direction of the author, who takes full responsibility for the content; see Section~\ref{sec:ai}.}
+\subjclass[2020]{Primary 11P81; Secondary 05A17, 05A15, 11F11, 68V20}
+\keywords{colored partitions, Jacobi triple product, Jacobi cube identity, divisor-sum convolutions, formal power series, OEIS A355350, Lean 4, formal verification}
+\date{December 13, 2026}
+
+\begin{document}
+
+\begin{abstract}
+For every integer $r \in \mathbb{Z}$, we establish existence and uniqueness in $\mathbb{Z}\llbracket x, y \rrbracket$ of a unit bivariate formal power series $A_r(x, y) = \sum_{n, k \ge 0} T_r(n, k) x^n y^k$ satisfying $x y A_r(x, y)^r = \sum_{m \in \mathbb{Z}} (-1)^m x^{m(m+1)/2} A_r(x, y)^m$, proving $A_r(0, 0) = 1$ and $T_r(n, k) = 0$ for $n < k$. At $r = 0$, this equation defines Paul D. Hanna's triangle OEIS A355350 (2022). We prove both of Hanna's open conjectures on OEIS A355350, establishing $T(n, 1) = p_3(n - 1)$ (OEIS A000716) for $n \ge 1$ and $T(n, 2) = p_6(n - 2)$ (OEIS A023005) for $n \ge 2$, and more generally $T_r(n, 1) = p_3(n - 1)$ and $T_r(n, 2) = (r + 1)p_6(n - 2)$ for all $r \in \mathbb{Z}$ (recovering at $r = 1$ in $\mathbb{Z}\llbracket x, y \rrbracket$ the all-row recursive identities for OEIS A355360 proved via modulo-$y^3$ reduction in \texttt{Foundation-0/math0}). Beyond $k = 2$, where $T(4, 3) = 10 \neq p_9(1) = 9$, we prove for every binomial-order index $j \in \mathbb{N}$ ($j \ge 1$) the scaled integer-polynomial operator relation $2^{j-1} j!\, S_j(x) = Q_j(x \frac{d}{dx}) S_1(x)$ ($\deg Q_j \le \lfloor(j-1)/2\rfloor$) and derive exact divisor-sum convolutions for columns $k = 3, 4, 5$, formalized with a Mathlib \texttt{PowerSeries} proof of Jacobi's cube identity in Lean~4 (\texttt{v4.36.0}).
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $p_c(n)$ denote the number of $c$-colored partitions of a nonnegative integer $n$ (partitions of $n$ into positive integer parts of $c$ distinguishable kinds), with generating function
+\[
+  P_c(x) := \prod_{j=1}^{\infty} (1 - x^j)^{-c} = \sum_{n=0}^{\infty} p_c(n) x^n \in \mathbb{Z}\llbracket x \rrbracket.
+\]
+On June 29, 2022, Paul D. Hanna~\cite{Hanna355350} introduced sequence A355350 in the On-Line Encyclopedia of Integer Sequences (OEIS) via the bivariate series $A(x, y) = \allowbreak \sum_{n=0}^{\infty} x^n \sum_{k=0}^n T(n, k) y^k$ satisfying the bi-infinite functional equation
+\begin{equation}\label{eq:hanna-a355350}
+  x y = \sum_{m=-\infty}^{\infty} (-1)^m x^{m(m+1)/2} A(x, y)^m.
+\end{equation}
+As Hanna recorded in Formula~(2) of OEIS A355350~\cite{Hanna355350}, applying Jacobi's classical triple product identity~\cite{Jacobi29} to the right-hand side of~\eqref{eq:hanna-a355350} rewrites the defining relation as
+\[
+  x y P_1(x) = \prod_{n=1}^{\infty} \bigl(1 - x^n A(x, y)\bigr)\bigl(1 - x^{n-1} A(x, y)^{-1}\bigr).
+\]
+Inspecting the empirical columns of $T(n, k)$, Hanna posed two open conjectures in OEIS A355350~\cite{Hanna355350}:
+\begin{itemize}[leftmargin=2.2em]
+  \item \textbf{Conjecture~(C.1):} Column $1$ equals OEIS A000716~\cite{Sloane000716}, i.e., $T(n, 1) = p_3(n - 1)$ for all $n \ge 1$.
+  \item \textbf{Conjecture~(C.2):} Column $2$ equals OEIS A023005~\cite{Wilson023005}, i.e., $T(n, 2) = p_6(n - 2)$ for all $n \ge 2$.
+\end{itemize}
+Three weeks later, on July 19, 2022, Hanna~\cite{Hanna355360} introduced the sibling triangle OEIS A355360 defined by $x y A_1(x, y) = \sum_{m \in \mathbb{Z}} (-1)^m x^{m(m+1)/2} A_1(x, y)^m$, noted the compositional reciprocity $A_1(x, y) = A(x, y A_1(x, y))$, and posed parallel conjectures for its columns $k = 1$ and $k = 2$.
+
+Both entries belong to the one-parameter family of bi-infinite equations indexed by $r \in \mathbb{Z}$:
+\begin{equation}\label{eq:hanna-param}
+  x y A_r(x, y)^r = \sum_{m=-\infty}^{\infty} (-1)^m x^{m(m+1)/2} A_r(x, y)^m.
+\end{equation}
+Because negative powers $A_r(x, y)^m$ ($m < 0$) occur infinitely often in~\eqref{eq:hanna-param}, working directly in bivariate formal power series requires establishing that~\eqref{eq:hanna-param} is well-posed over the unit group $(\mathbb{Z}\llbracket x, y \rrbracket)^\times$ without auxiliary normalization hypotheses or Laurent-ring extensions. Furthermore, while $A(x, y)$ begins $1 + A_1(x) y + A_1(x)^2 y^2 + \cdots$ at $r = 0$, the naive power pattern $A_k(x) = A_1(x)^k$ breaks at column $k = 3$, where $T(4, 3) = 10$ whereas $p_9(1) = 9$.
+
+In this paper we resolve Hanna's Conjectures~(C.1) and~(C.2) on OEIS A355350, establish global existence and uniqueness of $A_r(x, y) \in \mathbb{Z}\llbracket x, y \rrbracket$ across all $r \in \mathbb{Z}$, and uncover the quasimodular differential-operator structure governing higher columns $k \ge 3$.
+
+\begin{theorem}[Global bivariate existence, uniqueness, and triangularity]\label{thm:exist}
+For every integer $r \in \mathbb{Z}$, there exists one and only one formal power series $A_r(x, y) = \sum_{n,k \ge 0} T_r(n, k) x^n y^k \in \mathbb{Z}\llbracket x, y \rrbracket$ that is a unit in $\mathbb{Z}\llbracket x, y \rrbracket$ and satisfies~\eqref{eq:hanna-param} in the coefficientwise topology. Every solution automatically satisfies $A_r(0, 0) = 1$, $A_r(x, 0) = 1$ (so $T_r(0, 0) = 1$ and $T_r(n, 0) = 0$ for $n \ge 1$), and $T_r(n, k) = 0$ whenever $n < k$.
+\end{theorem}
+
+\begin{theorem}[Universal Columns $1$ and $2$, and resolution of OEIS A355350 (C.1)--(C.2)]\label{thm:c1c2}
+For every integer $r \in \mathbb{Z}$, the column generating functions $A_{r,k}(x) := \sum_{n=0}^{\infty} T_r(n, k) x^n$ satisfy
+\[
+  A_{r,1}(x) = x P_3(x), \qquad A_{r,2}(x) = (r + 1) x^2 P_6(x).
+\]
+Equivalently, $T_r(n, 1) = p_3(n - 1)$ for all $n \ge 1$ and $T_r(n, 2) = (r + 1) p_6(n - 2)$ for all $n \ge 2$. In particular, at $r = 0$, OEIS A355350 satisfies $T(n, 1) = p_3(n - 1)$ for all $n \ge 1$ and $T(n, 2) = p_6(n - 2)$ for all $n \ge 2$, proving Hanna's Conjectures~\textup{(C.1)} and~\textup{(C.2)}.
+\end{theorem}
+
+To analyze columns $k \ge 3$ at $r = 0$ (write $A_k(x) := A_{0,k}(x)$), let $\sigma_d(n) := \sum_{j \mid n} j^d$ ($n \ge 1$), set $\Sigma_d(x) := \sum_{n=1}^{\infty} \sigma_d(n) x^n \in \mathbb{Z}\llbracket x \rrbracket$, let $\theta := x \frac{d}{dx}$ denote the Euler differential operator on $\mathbb{Z}\llbracket x \rrbracket$, and for each binomial-order index $r \in \mathbb{N}$ ($r \ge 1$, distinct from the integer parameter in~\eqref{eq:hanna-param}) define the paired binomial series
+\[
+  S_r(x) := \sum_{m=0}^{\infty} (-1)^m \left(\binom{m}{r} - \binom{-1 - m}{r}\right) x^{m(m+1)/2} \in \mathbb{Z}\llbracket x \rrbracket \qquad (r \ge 1).
+\]
+
+\begin{theorem}[All-$r$ differential operators and quasimodular columns $k = 3, 4, 5$]\label{thm:higher}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \emph{Universal operator reduction:} For every integer $r \ge 1$, there exists an explicit integer polynomial $Q_r(X) \in \mathbb{Z}[X]$ of degree at most $\lfloor (r - 1)/2 \rfloor$ such that
+  \[
+    2^{r-1} r!\, S_r(x) = Q_r(\theta)\, S_1(x).
+  \]
+  \item \emph{Exact divisor-sum convolutions for $k = 3, 4, 5$:} For OEIS A355350 ($r = 0$), $A_3(x) = \bigl(1 + \Sigma_1(x)\bigr) x^3 P_9(x)$, $A_4(x) = \bigl(1 + 3\Sigma_1(x)\bigr) x^4 P_{12}(x)$, and
+  \[
+    10\, A_5(x) = \bigl(10 + 59\,\Sigma_1(x) + 27\,\Sigma_1(x)^2 + \theta\Sigma_1(x)\bigr) x^5 P_{15}(x).
+  \]
+  Equivalently, for $n \ge 3$, $n \ge 4$, and $n \ge 5$ respectively,
+  \begin{align*}
+    T(n, 3) &= p_9(n - 3) + \sum_{r=1}^{n-3} \sigma_1(r)\, p_9(n - 3 - r), \\
+    T(n, 4) &= p_{12}(n - 4) + 3 \sum_{r=1}^{n-4} \sigma_1(r)\, p_{12}(n - 4 - r), \\
+    10\, T(n, 5) &= 10\, p_{15}(n - 5) + \sum_{r=1}^{n-5} \biggl((59 + r)\sigma_1(r) + 27 \sum_{j=1}^{r-1} \sigma_1(j)\sigma_1(r - j)\biggr) p_{15}(n - 5 - r).
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\noindent\textbf{Prior work and formalization context.} On October 29, 2026, the \texttt{Foundation-0/\allowbreak math0} repository~\cite{Math0A355360} proved Hanna's sibling conjectures on OEIS A355360 ($r = 1$) for $k = 1, 2$ across all rows in its recursive polynomial-list encoding using modulo-$y^3$ quotient reduction in $\mathbb{Z}[y]/(y^3)$ (and sketching the short triple-product argument in its assessment), while noting under \emph{Related entries} that OEIS A355350 remained open. Specializing Theorem~\ref{thm:c1c2} to $r = 1$ recovers those all-row identities inside the full bivariate ring $\mathbb{Z}\llbracket x, y \rrbracket$. For higher orders, Andrews and Rose~\cite{AndrewsRose13} expressed MacMahon's generalized divisor-sum series via Euler differential operators on $(x; x)_\infty^3$ inside the quasimodular ring (where Corollary~2 with MacMahon's change of basis already clears denominators after multiplying by $r!$); Theorem~\ref{thm:higher}(i)--(ii) gives a direct odd-falling-factorial Lean proof of the sufficient $2^{r-1}r!$ integer scaling and derives explicit formulas for Hanna's columns $k = 3, 4, 5$. Likewise, Jacobi's 1829 cube identity $\prod_{n \ge 1} (1 - x^n)^3 = S_1(x)$~\cite[Sec.~66, Eq.~(5), p.~185, and Eq.~(7), p.~186]{Jacobi29} (with Rothe's finite $q$-binomial polynomial identity~\cite[Vorrede, p.~xxix]{Rothe11}, finite $q$-binomial triple-product and cube proofs in Cauchy~\cite{Cauchy43}, Hirschhorn~\cite{Hirschhorn17}, and Grinberg~\cite{Grinberg26}, Euler-series triple-product proofs in Andrews~\cite{Andrews65,Andrews76} and Sambale~\cite{Sambale23}, and two-square applications from the triple product in Hirschhorn~\cite{Hirschhorn85}) and Euler's classical logarithmic derivative $x S_1'(x) = -3\Sigma_1(x) S_1(x)$~\cite{Euler48} belong to classical $q$-series theory, with external Lean~4 and Isabelle/HOL formalizations of Jacobi's triple product, cube identity, or cubic $3$-dissection in Lau, Lee, and Ono~\cite{LLO26}, \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak papers}~\cite{FormalPapers26}, \texttt{Foundation-0/\allowbreak math0}~\cite{Math0A355360}, \texttt{primaryhosting/\allowbreak brockian-\allowbreak mathematics}~\cite{Brockian26}, \texttt{facebookresearch/\allowbreak atlas-\allowbreak lean}~\cite{AtlasLean26}, Mizuno~\cite{Mizuno26}, Sharma~\cite{Sharma26}, Eberl and collaborators~\cite{Eberl24,ELP26}, Wang et al.~in Mathlib~\cite{Mathlib20}, and \texttt{tomdif/\allowbreak RamanujanLean}~\cite{RamanujanLean26} (Section~\ref{sec:related}). Because Jacobi's cube identity is absent from Mathlib \texttt{v4.36.0} itself, we include a \texttt{PowerSeries} proof over arbitrary commutative rings (building directly on Mathlib's pentagonal-product stabilization \texttt{hasProd\_\allowbreak one\_\allowbreak sub\_\allowbreak X\_\allowbreak pow}~\cite{Mathlib20}) solely to keep our Lean~4 package free of external repository dependencies.
+
+\section{Definitions and conventions}\label{sec:defs}
+
+Throughout, $\mathbb{N} = \{0, 1, 2, \dots\}$ includes $0$. In \texttt{Challenge.lean} (namespace \texttt{OeisA355350}), an $r$-colored partition of $n \in \mathbb{N}$ is represented as an $r$-tuple of ordinary integer partitions whose weights sum to $n$:
+\[
+  \texttt{ColoredPartition}\; r\; n := \Bigl\{p : \mathrm{Fin}\,r \to \sum_{m : \mathbb{N}} \mathrm{Nat.Partition}\,m \;\Big|\; \sum_{i \in \mathrm{Fin}\,r} (p\,i).1 = n\Bigr\},
+\]
+equipped with a constructive \texttt{Fintype} instance bounding each component weight below $n + 1$ (\texttt{coloredPartitionEquivBounded}), so $p_r(n) := \texttt{coloredPartitionCount}\; r\; n = |\texttt{ColoredPartition}\; r\; n|$ satisfies $p_r(0) = 1$. In \texttt{A355350/\allowbreak Audit.lean}, \texttt{coloredPartition\allowbreak Equiv\allowbreak Multiset} proves that \texttt{ColoredPartition}\;$r\;n$ is constructively equivalent to the multiset model of multisets in $\mathbb{N} \times \mathrm{Fin}\,r$ with positive part sizes summing to $n$.
+
+We identify $\mathbb{Z}\llbracket x, y \rrbracket$ with \texttt{MvPowerSeries (Fin 2) }$\mathbb{Z}$, setting $x = \texttt{mvX} := X_0$, $y = \texttt{mvY} := X_1$, and extracting $[x^n y^k] F$ via the monomial index $d = \mathrm{Finsupp.single}\,0\,n + \mathrm{Finsupp.single}\,1\,k$. Equipping $\mathbb{Z}$ with the discrete topology (\texttt{Mathlib.\allowbreak Topology.\allowbreak Instances.\allowbreak Int}), \texttt{MvPowerSeries.\allowbreak WithPiTopology} endows $\mathbb{Z}\llbracket x, y \rrbracket$ with the product topology of coefficientwise stabilization: an infinite family $(F_m)_{m \in I}$ satisfies \texttt{HasSum} to $S$ if and only if, for every bidegree $(n, k)$, $[x^n y^k] F_m = 0$ for all cofinitely many $m \in I$ and the finite sum equals $[x^n y^k] S$.
+
+For every $m \in \mathbb{Z}$, $m(m + 1)$ is an even nonnegative integer, so $\texttt{triExp}(m) := (m(m + 1)/2).\texttt{toNat} \in \mathbb{N}$ satisfies $(\texttt{triExp}(m) : \mathbb{Z}) = m(m + 1)/2$ without truncation (\texttt{natCast\_\allowbreak triExp}). Given a unit $u \in (\mathbb{Z}\llbracket x, y \rrbracket)^\times$, its $m$-th bi-infinite summand is
+\[
+  \texttt{hannaTerm}\; u\; m := (-1)^m x^{\texttt{triExp}(m)} u^m \in \mathbb{Z}\llbracket x, y \rrbracket \qquad (m \in \mathbb{Z}).
+\]
+The formal predicate \texttt{IsHannaParamSeries}\;$r\;A$ asserts that there exists $u \in (\mathbb{Z}\llbracket x, y \rrbracket)^\times$ casting to $A$ such that $\texttt{HasSum}\;(\texttt{hannaTerm}\;u)\;(x y u^r)$; \texttt{IsHannaSeries}\;$A$ is the $r = 0$ case $\texttt{HasSum}\;(\texttt{hannaTerm}\;u)\;(x y)$. No pairing or constant-term normalization $A(0, 0) = 1$ is built into the statement of \texttt{Challenge.lean}. Table~\ref{tab:triangle} displays $T(n, k)$ for $1 \le n \le 10$ and $1 \le k \le 6$ (with $T(0, 0) = 1$, $T(n, 0) = 0$ for $n \ge 1$, $T(n, k) = 0$ for $k > n$, and $T(4, 3) = 10 = p_9(1) + \sigma_1(1)p_9(0) \neq p_9(1) = 9$).
+
+\begin{table}[htbp]
+\centering
+\caption{Values of $T(n, k) = [x^n y^k] A(x, y)$ in OEIS A355350 ($1 \le n \le 10$, $1 \le k \le 6$).}\label{tab:triangle}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $T(n, 1)$ (A000716) & $T(n, 2)$ (A023005) & $T(n, 3)$ & $T(n, 4)$ & $T(n, 5)$ & $T(n, 6)$ \\
+\midrule
+$1$  & $1$     & $0$      & $0$      & $0$       & $0$      & $0$ \\
+$2$  & $3$     & $1$      & $0$      & $0$       & $0$      & $0$ \\
+$3$  & $9$     & $6$      & $1$      & $0$       & $0$      & $0$ \\
+$4$  & $22$    & $27$     & $10$     & $1$       & $0$      & $0$ \\
+$5$  & $51$    & $98$     & $66$     & $15$      & $1$      & $0$ \\
+$6$  & $108$   & $315$    & $340$    & $135$     & $21$     & $1$ \\
+$7$  & $221$   & $918$    & $1{,}495$  & $910$     & $246$    & $28$ \\
+$8$  & $429$   & $2{,}492$  & $5{,}838$  & $5{,}070$   & $2{,}086$  & $413$ \\
+$9$  & $810$   & $6{,}372$  & $20{,}805$ & $24{,}543$  & $14{,}280$ & $4{,}284$ \\
+$10$ & $1{,}479$ & $15{,}525$ & $68{,}816$ & $106{,}535$ & $83{,}559$ & $35{,}168$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Bivariate existence, Jacobi's cube identity, and main conjectures}\label{sec:main}
+
+Figure~\ref{fig:architecture} summarizes the algebraic reduction connecting Hanna's bi-infinite equation~\eqref{eq:hanna-param} to Theorems~\ref{thm:exist}--\ref{thm:higher}.
+
+\begin{figure}[htbp]
+\centering
+{\footnotesize
+\begin{tikzpicture}[
+  box/.style={draw, thick, rounded corners=3pt, align=center, text width=6.9cm, inner xsep=5pt, inner ysep=5pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}
+]
+  \node[box, fill=blue!6] (biinf) at (0, 2.55)
+    {Bi-infinite unit equation in $\mathbb{Z}\llbracket x,y\rrbracket$\\[1pt]$x y A_r^r = \textstyle\sum_{m \in \mathbb{Z}} (-1)^m x^{m(m+1)/2} A_r^m$};
+  \node[box, fill=orange!9] (op) at (8.1, 2.55)
+    {All-order operators (\texttt{HigherColumns.lean})\\[1pt]$2^{j-1}j!\,S_j = Q_j(\theta)S_1$, $\deg Q_j \le \lfloor(j-1)/2\rfloor$ ($j \ge 1$)};
+
+  \node[box, fill=blue!6] (pair) at (0, 0.85)
+    {Involution $m \leftrightarrow -1 - m$ (\texttt{Pairing.lean})\\[1pt]$x y A_r^r = \textstyle\sum_{m \ge 0} (-1)^m x^{m(m+1)/2}(A_r^m - A_r^{-1-m})$};
+  \node[box, fill=orange!9] (rothe) at (8.1, 0.85)
+    {Rothe $q$-binomials \& partitions (\texttt{JacobiCube}, \texttt{ColoredPartitions})\\[1pt]$S_1 = \textstyle\prod_{j\ge 1}(1-x^j)^3$, $P_3 S_1 = 1$, $\theta S_1 = -3\Sigma_1 S_1$};
+
+  \node[box, fill=green!9] (exist) at (0, -0.85)
+    {$x$-filtration contraction (\texttt{Existence.lean})\\[1pt]$\exists!\,A_r \in \mathbb{Z}\llbracket x,y\rrbracket$, $A_r(0,0)=1$, $T_r(n,k)=0$ ($n<k$)};
+  \node[box, fill=green!9] (cols) at (8.1, -0.85)
+    {Column closed forms (\texttt{Columns.lean})\\[1pt]$r \in \mathbb{Z}$: $p_3$, $(r+1)p_6$; $r=0$, $k=3..5$ via $S_2..S_5$ \& $\Sigma_1$};
+
+  \draw[arr] (biinf) -- (pair);
+  \draw[arr] (pair) -- (exist);
+  \draw[arr] (pair.east) -- (op.west);
+  \draw[arr] (rothe) -- (cols);
+  \draw[arr] (exist) -- (cols);
+\end{tikzpicture}}
+\caption{Proof dependency architecture for Theorems~\ref{thm:exist}--\ref{thm:higher}: \texttt{Columns.\allowbreak lean} uses separately proved low-order identities for $S_2, \dots, S_5$ (including \texttt{thirty\_\allowbreak mul\_\allowbreak paired\allowbreak Binom\allowbreak Series\_\allowbreak five} in \texttt{Higher\allowbreak Columns.\allowbreak lean}), while the general operator theorem $2^{j-1}j!\,S_j = Q_j(\theta)S_1$ is proved independently.}\label{fig:architecture}
+\end{figure}
+
+\begin{lemma}[Symmetric pairing, finite support, and automatic normalization]\label{lem:pairing}
+Let $u \in (\mathbb{Z}\llbracket x, y \rrbracket)^\times$ with underlying series $A \in \mathbb{Z}\llbracket x, y \rrbracket$, and define
+\[
+  \Delta_m(u) := (-1)^m x^{m(m+1)/2}\bigl(u^m - u^{-1-m}\bigr) \qquad (m \in \mathbb{N}).
+\]
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item For every $n, k \in \mathbb{N}$, $[x^n y^k]\bigl((-1)^m x^{\texttt{triExp}(m)} u^m\bigr) = 0$ whenever $m \notin [-(n+1), n]$, and for every $M \in \mathbb{N}$,
+  \[
+    \sum_{m=-M-1}^{M} (-1)^m x^{\texttt{triExp}(m)} u^m = \sum_{m=0}^{M} \Delta_m(u).
+  \]
+  \item For every $r \in \mathbb{Z}$, $A$ satisfies \texttt{IsHannaParamSeries}\;$r\;A$ if and only if for all $n, k \in \mathbb{N}$,
+  \begin{equation}\label{eq:paired-finite}
+    \sum_{m=0}^{n} [x^n y^k]\,\Delta_m(u) = [x^n y^k]\bigl(x y u^r\bigr).
+  \end{equation}
+  \item Any solution $A$ of \texttt{IsHannaParamSeries}\;$r\;A$ satisfies $A(0, 0) = 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The involution $m \mapsto -1 - m$ on $\mathbb{Z}$ satisfies $(-1 - m)(-1 - m + 1) = m(m + 1)$ and $(-1)^{-1-m} = -(-1)^m$, so adding the $m$ and $-1 - m$ summands for $0 \le m \le M$ gives $\Delta_m(u)$ and establishes the partial-sum identity on $[-M - 1, M]$. For $m \in \mathbb{N}$, $m(m + 1)/2 \ge m$, so if $m > n$ then $\texttt{triExp}(m) > n$; if $m < -n - 1$, setting $k = -1 - m > n$ likewise gives $\texttt{triExp}(m) = \texttt{triExp}(k) > n$. Thus $[x^n y^k]\bigl(x^{\texttt{triExp}(m)} (\cdots)\bigr) = 0$ outside $[-(n + 1), n]$, proving~(i) and the equivalence~(ii) in the coefficientwise topology.
+
+For~(iii), since $u$ is a unit in $\mathbb{Z}\llbracket x, y \rrbracket$, $A(0, 0) \in \mathbb{Z}^\times = \{\pm 1\}$ and $(u^{-1})(0, 0) = A(0, 0)^{-1}$. Evaluating~\eqref{eq:paired-finite} at $(n, k) = (0, 0)$ leaves only $m = 0$, where $\Delta_0(u) = 1 - u^{-1}$ and $[x^0 y^0](x y u^r) = 0$. Hence $1 - A(0, 0)^{-1} = 0$, forcing $A(0, 0) = 1$ and ruling out $A(0, 0) = -1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exist}]
+Write $\Delta_0(u) = 1 - u^{-1}$ using the ring identity
+\begin{equation}\label{eq:delta0-quad}
+  1 - u^{-1} = (u - 1) - u^{-1}(u - 1)^2.
+\end{equation}
+For $N \in \mathbb{N}$, write $F \equiv_N G$ (\texttt{EqBelowX}\;$N$) if $[x^n y^k] F = [x^n y^k] G$ for all $n < N$ and all $k \in \mathbb{N}$. At $n = 0$,~\eqref{eq:paired-finite} reduces for every $k \in \mathbb{N}$ to $[x^0 y^k](1 - u^{-1}) = 0$, which is equivalent to $u^{-1} \equiv_1 1$ and hence to $u \equiv_1 1$ (meaning $A(0, y) = 1$, i.e., $T_r(0, 0) = 1$ and $T_r(0, k) = 0$ for $k \ge 1$). For $n \ge 1$, substituting~\eqref{eq:delta0-quad} into~\eqref{eq:paired-finite} and isolating $[x^n y^k](u - 1) = [x^n y^k] u$ rewrites~\eqref{eq:paired-finite} as the fixed-point equation
+\begin{equation}\label{eq:next-coeff}
+  [x^n y^k] u = [x^n y^k]\bigl(x y u^r\bigr) + [x^n y^k]\bigl(u^{-1}(u - 1)^2\bigr) - \sum_{m=1}^{n} [x^n y^k]\,\Delta_m(u).
+\end{equation}
+Suppose $u, v \in (\mathbb{Z}\llbracket x, y \rrbracket)^\times$ satisfy $u \equiv_1 1$, $v \equiv_1 1$, and $u \equiv_N v$. We check that the right-hand side of~\eqref{eq:next-coeff} depends only on $x$-degrees strictly below $n$, so it agrees at all $n < N + 1$:
+\begin{itemize}[leftmargin=2.2em]
+  \item Since $u^r \equiv_N v^r$ and multiplication by $x$ shifts $x$-degrees up by $1$, $x y u^r \equiv_{N+1} x y v^r$.
+  \item Since $u - 1 \equiv_1 0$ and $v - 1 \equiv_1 0$, we have $(u - 1)^2 \equiv_2 0$, $(v - 1)^2 \equiv_2 0$, and $(u - 1)^2 \equiv_{N+1} (v - 1)^2$ (every antidiagonal split $n_1 + n_2 \le N$ with $n_1, n_2 \ge 1$ has $n_1, n_2 < N$). Combined with $u^{-1} \equiv_N v^{-1}$, any split $p_1 + p_2 \le N$ in $u^{-1}(u - 1)^2$ either has $p_2 < 2$ (vanishing on both sides) or $p_2 \ge 2$ and hence $p_1 \le N - 2 < N$, giving $u^{-1}(u - 1)^2 \equiv_{N+1} v^{-1}(v - 1)^2$.
+  \item For $m \ge 1$, $m(m + 1)/2 \ge 1$, so multiplication by $x^{m(m+1)/2}$ upgrades $u^m - u^{-1-m} \equiv_N v^m - v^{-1-m}$ to $\Delta_m(u) \equiv_{N+1} \Delta_m(v)$.
+\end{itemize}
+Defining unit approximations $u^{(0)} := 1$ and $u^{(N+1)}$ with $u^{(N+1)} \equiv_1 1$ and $[x^n y^k] u^{(N+1)}$ given by the right-hand side of~\eqref{eq:next-coeff} applied to $u^{(N)}$ for $n \ge 1$, induction on $N$ yields $u^{(N)} \equiv_{N+1} u^{(N+1)}$. Setting $[x^n y^k] A_r := [x^n y^k] u^{(n)}$ produces a solution of~\eqref{eq:next-coeff} with $A_r \equiv_1 1$, proving existence; if $A, A'$ both solve \texttt{IsHannaParamSeries}\;$r$, Lemma~\ref{lem:pairing}(iii) gives $A(0,0) = A'(0,0) = 1$, and induction on $N$ via~\eqref{eq:next-coeff} proves $A \equiv_N A'$ for every $N$, hence $A = A'$.
+
+For triangularity, call $F \in \mathbb{Z}\llbracket x, y \rrbracket$ triangular if $[x^n y^k] F = 0$ whenever $n < k$. Triangular series contain $1$, are closed under addition, multiplication, and unit inversion (by induction on $n + k$), and are preserved by multiplication by $x y$ (shifting $(n, k)$ to $(n - 1, k - 1)$) and by $x^{m(m+1)/2}$ (shifting $n$ down while leaving $k$ fixed). By induction on $N$, every $u^{(N)}$ is triangular, whence $T_r(n, k) = 0$ for $n < k$. Finally, specializing~\eqref{eq:paired-finite} to $k = 0$ (or projecting via $y \mapsto 0$) eliminates $x y u^r$ and shows by strong induction on $n$ that $A_r(x, 0) = 1$.
+\end{proof}
+
+Next we give the self-contained formal power series proof of Jacobi's classical 1829 cube identity~\cite{Jacobi29} and its logarithmic derivative over any commutative ring $R$, adapting Rothe's finite $q$-binomial polynomial identity~\cite[Vorrede, p.~xxix]{Rothe11} along the finite-product route~\cite{Cauchy43,Hirschhorn17,Grinberg26} in a univariate polynomial form that avoids Laurent polynomials entirely.
+
+\begin{proposition}[Jacobi's cube identity and logarithmic derivative; classical~\cite{Jacobi29,Euler48}]\label{prop:jacobi}
+Let $R$ be a commutative ring, and define in $R\llbracket X \rrbracket$:
+\[
+  E(X) := \prod_{n=1}^{\infty} (1 - X^n), \qquad J(X) := \sum_{m=0}^{\infty} (-1)^m (2m + 1) X^{m(m+1)/2}, \qquad \Sigma_1(X) := \sum_{r=1}^{\infty} \sigma_1(r) X^r.
+\]
+Then $E(X)^3 = J(X)$, $X E'(X) = -\Sigma_1(X) E(X)$, and $X J'(X) = -3\,\Sigma_1(X)\, J(X)$.
+\end{proposition}
+
+\begin{proof}
+For any commutative ring $A$, define Gaussian $q$-binomials $\genfrac{[}{]}{0pt}{}{M}{k}_q \in A$ ($q \in A$) by $\genfrac{[}{]}{0pt}{}{0}{0}_q = 1$, $\genfrac{[}{]}{0pt}{}{0}{k+1}_q = 0$, $\genfrac{[}{]}{0pt}{}{M+1}{0}_q = 1$, and $\genfrac{[}{]}{0pt}{}{M+1}{k+1}_q = \genfrac{[}{]}{0pt}{}{M}{k}_q + q^{k+1}\genfrac{[}{]}{0pt}{}{M}{k+1}_q$, and set $(q; q)_n := \prod_{i=0}^{n-1} (1 - q^{i+1})$. Two elementary inductions on $M$ establish the division-free clearing identity $(q; q)_k (q; q)_{M-k} \genfrac{[}{]}{0pt}{}{M}{k}_q = (q; q)_M$ ($k \le M$) and the scaled Rothe formula in $A[Z]$:
+\[
+  \prod_{i=0}^{M-1} (a Z - q^i) = \sum_{k=0}^{M} (-1)^{M-k} q^{(M-k)(M-k-1)/2} \genfrac{[}{]}{0pt}{}{M}{k}_q a^k Z^k.
+\]
+Work in $A = \mathbb{Z}\llbracket X \rrbracket$ with $q = X$, $M = 2N$, and $a = X^N$. Splitting the product over $0 \le i < 2N$ into $i = N - 1 - k$ ($0 \le k < N$) and $i = N + k$ ($0 \le k < N$) factors out $(-1)^N X^{E_N}$ where $E_N = N(N - 1)/2 + N^2$. On the right-hand side, for $0 \le k \le 2N$ with $z = k - N \in [-N, N]$,
+\[
+  \frac{(2N - k)(2N - k - 1)}{2} + N k = E_N + \frac{z(z + 1)}{2}.
+\]
+Canceling $(-1)^N X^{E_N}$ coefficientwise in $\mathbb{Z}\llbracket X \rrbracket$ gives the polynomial identity
+\[
+  F_N(Z) := \biggl(\prod_{k=0}^{N-1} (1 - X^{k+1} Z)\biggr)\biggl(\prod_{k=0}^{N-1} (Z - X^k)\biggr)
+  = \sum_{k=0}^{2N} (-1)^{k-N} X^{\texttt{triExp}(k-N)} \genfrac{[}{]}{0pt}{}{2N}{k}_X Z^k.
+\]
+For $N = n + 1$, the $k = 0$ factor of the second product is $(Z - 1)$, so $F_N(Z) = (Z - 1) H_N(Z)$ with $H_N(1) = (X; X)_N (X; X)_{N-1}$. Evaluating $F_N(1) = 0$ and $F_N'(1) = H_N(1)$ gives $H_N(1) = F_N'(1) - N F_N(1)$, whence in $\mathbb{Z}\llbracket X \rrbracket$,
+\begin{equation}\label{eq:two-poch}
+  (X; X)_N (X; X)_{N-1} = \sum_{k=0}^{2N} (-1)^{k-N} (k - N)\, X^{\texttt{triExp}(k-N)} \genfrac{[}{]}{0pt}{}{2N}{k}_X.
+\end{equation}
+Given any target degree $d \in \mathbb{N}$, set $N = d + 2$ and multiply~\eqref{eq:two-poch} by $(X; X)_N$. Using $(X; X)_k (X; X)_{2N-k} \genfrac{[}{]}{0pt}{}{2N}{k}_X = (X; X)_{2N}$ and canceling $(X; X)_{\min(k,2N-k)}(X; X)_{\max(k,2N-k)} \neq 0$ in the integral domain $\mathbb{Z}\llbracket X \rrbracket$ gives
+\[
+  (X; X)_N \genfrac{[}{]}{0pt}{}{2N}{k}_X = \biggl(\prod_{i=\min(k,2N-k)}^{N-1} (1 - X^{i+1})\biggr)\biggl(\prod_{i=\max(k,2N-k)}^{2N-1} (1 - X^{i+1})\biggr).
+\]
+For every factor $1 - X^{i+1}$ above, $i \ge \min(k, 2N - k) = N - |k - N|$ implies $\texttt{triExp}(k - N) + (i + 1) \ge N = d + 2 > d$. Hence all $q$-binomial factors contribute $1$ at $X^d$, while the left-hand side $(X; X)_N^2 (X; X)_{d+1}$ agrees up to $X^d$ with $E(X)^3$ (identified in Lean with \texttt{pentagonalSeries}$^3$ via Mathlib's \texttt{hasProd\_\allowbreak one\_\allowbreak sub\_\allowbreak X\_\allowbreak pow}~\cite{Mathlib20}). Dropping the $k = 2N$ term ($\texttt{triExp}(N) \ge N > d$) and pairing $k = N + m$ with $k = N - 1 - m$ for $0 \le m < N$ via $m - (-1 - m) = 2m + 1$ yields $[X^d] E(X)^3 = [X^d] J(X)$ in $\mathbb{Z}\llbracket X \rrbracket$. Applying the canonical ring homomorphism $\mathbb{Z}\llbracket X \rrbracket \to R\llbracket X \rrbracket$ lifts $E(X)^3 = J(X)$ to any commutative ring $R$.
+
+For the logarithmic derivative, induction on $N$ using $(1 - X^m) \sum_{j \ge 0} X^{jm} = 1$ ($m = k + 1$) gives
+\[
+  X \frac{d}{dX} (X; X)_N = -\biggl(\sum_{k=0}^{N-1} (k + 1) X^{k+1} \sum_{j=0}^{\infty} X^{j(k+1)}\biggr) (X; X)_N.
+\]
+At degree $d$ with $N = d + 2$, the parenthesized sum stabilizes to $\Sigma_1(X)$ and $(X; X)_N$ stabilizes to $E(X)$, proving $X E'(X) = -\Sigma_1(X) E(X)$. Differentiating $J(X) = E(X)^3$ by the Leibniz rule yields $X J'(X) = 3 E(X)^2 (X E'(X)) = -3\,\Sigma_1(X)\, J(X)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:c1c2}]
+View $A_r(x, y) \in \mathbb{Z}\llbracket x, y \rrbracket$ as a univariate series in $y$ over $\mathbb{Z}\llbracket x \rrbracket$ via the ring homomorphism \texttt{toYSeries} ($\mathbb{Z}\llbracket x, y \rrbracket \to (\mathbb{Z}\llbracket x \rrbracket)\llbracket y \rrbracket$). Since $[y^0] A_r = A_r(x, 0) = 1$ by Theorem~\ref{thm:exist}, write $A_r(x, y) = 1 + B_r(x, y)$ with $B_r(x, y) = \sum_{k \ge 1} A_{r,k}(x) y^k$ divisible by $y$. By generalized binomial induction over $\mathbb{Z}$ (\texttt{dvd\_\allowbreak zpow\_\allowbreak sub\_\allowbreak zbinomSum}), $B_r^{K+1}$ divides $A_r^z - \sum_{j=0}^K \binom{z}{j} B_r^j$ for every $z \in \mathbb{Z}$ and $K \in \mathbb{N}$, so modulo $y^{K+1}$ only $0 \le j \le K$ contribute:
+\begin{equation}\label{eq:taylor-y}
+  [y^k]\bigl(x y A_r^r\bigr) = \sum_{j=1}^{k} S_j(x)\, [y^k]\, B_r(x, y)^j \qquad (k \ge 1).
+\end{equation}
+At $k = 1$, $[y^1](x y A_r^r) = x [y^0] A_r^r = x$ and $[y^1] B_r = A_{r,1}(x)$, while $S_1(x) = J(x)$ since $\binom{m}{1} - \binom{-1-m}{1} = 2m + 1$. Thus $J(x) A_{r,1}(x) = x$. Because $P_1(x) E(x) = 1$ and $P_c(x) = P_1(x)^c$ in $\mathbb{Z}\llbracket x \rrbracket$, Proposition~\ref{prop:jacobi} gives $P_3(x) J(x) = (P_1(x) E(x))^3 = 1$. Multiplying $J(x) A_{r,1}(x) = x$ by $P_3(x)$ yields $A_{r,1}(x) = x P_3(x)$, so $T_r(n, 1) = p_3(n - 1)$ for all $n \ge 1$.
+
+At $k = 2$, $[y^2](x y A_r^r) = x [y^1] A_r^r = r x A_{r,1}(x)$. On the right-hand side of~\eqref{eq:taylor-y}, $[y^2] B_r = A_{r,2}$ and $[y^2] B_r^2 = A_{r,1}^2$. Since $2\binom{m}{2} - 2\binom{-1-m}{2} = m(m - 1) - (-1 - m)(-2 - m) = -2(2m + 1)$, we have $S_2(x) = -S_1(x) = -J(x)$. Therefore~\eqref{eq:taylor-y} becomes
+\[
+  J(x)\bigl(A_{r,2}(x) - A_{r,1}(x)^2\bigr) = r x A_{r,1}(x) = r J(x) A_{r,1}(x)^2.
+\]
+Multiplying on the left by $P_3(x) = J(x)^{-1}$ cancels $J(x)$ and gives $A_{r,2}(x) = (r + 1) A_{r,1}(x)^2 = (r + 1) x^2 P_6(x)$, whence $T_r(n, 2) = (r + 1) p_6(n - 2)$ for all $n \ge 2$. Setting $r = 0$ settles Conjectures~(C.1) and~(C.2) on OEIS A355350.
+\end{proof}
+
+\section{Higher-column quasimodular structure and operator hierarchy}\label{sec:higher}
+
+At $r = 0$, the identity $S_2(x) = -S_1(x)$ causes the quadratic term $S_2 A_1^2$ to match $-S_1 A_1^2$ with zero derivative correction, producing $A_2(x) = A_1(x)^2 = x^2 P_6(x)$. At $k = 3$, however,
+\[
+  6\binom{m}{3} - 6\binom{-1 - m}{3} = (2m + 1)\bigl(m(m + 1) + 6\bigr) = 2(2m + 1)\left(\frac{m(m + 1)}{2} + 3\right),
+\]
+so $3 S_3(x) = (3 + \theta) S_1(x) = 3(1 - \Sigma_1(x)) S_1(x)$. The nontrivial operator $\theta S_1$ injects the quasimodular divisor-sum series $\Sigma_1(x)$ starting at $k = 3$: at $n = 4$, $T(4, 3) = p_9(1) + \sigma_1(1) p_9(0) = 9 + 1 = 10 \neq p_9(1)$ ($T(4, 3) = 10$ in \texttt{hanna\_\allowbreak initial\_\allowbreak values}, with $p_9(1) = 9$ and $T(4, 3) \neq p_9(1)$ proved in \texttt{coloredPartitionCount\_\allowbreak nine\_\allowbreak one} and \texttt{T\_\allowbreak four\_\allowbreak three\_\allowbreak ne\_\allowbreak p9\_\allowbreak one} in \texttt{A355350/\allowbreak Audit.lean}).
+
+We now prove Theorem~\ref{thm:higher}(i), giving a direct odd-falling-factorial proof that for every binomial-order index $r \in \mathbb{N}$ ($r \ge 1$) the sufficient integer scaling $2^{r-1} r!\, S_r(x)$ is generated from $S_1(x)$ by an integer polynomial in $\theta = x \frac{d}{dx}$ of degree at most $\lfloor (r - 1)/2 \rfloor$ (some denominator clearing is essential over $\mathbb{Z}$, since at $r = 3$, $[x^1] S_3 = -4$ and $[x^1] S_1 = -3$ would force an unscaled $P(1) = 4/3 \notin \mathbb{Z}$; multiplying by $r!$ already suffices via Andrews--Rose~\cite[Corollary~2]{AndrewsRose13} because $(2j + 1)! \mid r!$).
+
+\begin{proof}[Proof of Theorem~\ref{thm:higher}\textup{(i)}]
+Fix an integer $r \ge 1$, and define the falling-odd-integer polynomial
+\[
+  F_r(U) := \prod_{j=0}^{r-1} \bigl(U - (2j + 1)\bigr) = \sum_{i=0}^{r} c_{r,i} U^i \in \mathbb{Z}[U].
+\]
+For any $m \in \mathbb{Z}$, set $u := 2m + 1$. Because $2(m - j) = u - (2j + 1)$ and $2(-1 - m - j) = -u - (2j + 1)$, multiplying $r!\binom{m}{r} = \prod_{j=0}^{r-1}(m - j)$ and $r!\binom{-1-m}{r} = \prod_{j=0}^{r-1}(-1 - m - j)$ by $2^r$ gives
+\[
+  2^r r!\,\binom{m}{r} = F_r(u), \qquad 2^r r!\,\binom{-1 - m}{r} = F_r(-u).
+\]
+Subtracting cancels all even powers $u^{2i}$ and doubles all odd powers $u^{2i+1}$:
+\[
+  2^r r!\left(\binom{m}{r} - \binom{-1 - m}{r}\right) = F_r(u) - F_r(-u) = 2 u \sum_{i=0}^{\lfloor (r-1)/2 \rfloor} c_{r, 2i+1} (u^2)^i.
+\]
+Dividing by $2$ in $\mathbb{Z}$ and substituting $u^2 = (2m + 1)^2 = 4m(m + 1) + 1 = 8 t_m + 1$ with $t_m := m(m + 1)/2$ yields
+\[
+  2^{r-1} r!\left(\binom{m}{r} - \binom{-1 - m}{r}\right) = (2m + 1)\, Q_r(t_m), \qquad
+  Q_r(X) := \sum_{i=0}^{\lfloor (r-1)/2 \rfloor} c_{r, 2i+1} (8X + 1)^i \in \mathbb{Z}[X].
+\]
+Clearly $\deg Q_r \le \lfloor (r - 1)/2 \rfloor$. Because $\theta(x^n) = n x^n$ implies $Q_r(\theta)(x^n) = Q_r(n) x^n$ for every $n \in \mathbb{N}$ and $m \mapsto m(m + 1)/2$ is injective on $\mathbb{N}$, comparing coefficients at $x^{t_m}$ and non-triangular degrees gives $2^{r-1} r!\, S_r(x) = Q_r(\theta)\, S_1(x)$.
+\end{proof}
+
+Table~\ref{tab:qpoly} lists $Q_r(t)$, the normalized rational polynomial $\widetilde{Q}_r(t) := (2^{r-1}r!)^{-1} Q_r(t) \in \mathbb{Q}[t]$, and the resulting quasimodular ratio $S_r(x)/S_1(x)$ for $1 \le r \le 6$.
+
+\begin{table}[htbp]
+\centering
+\caption{Operator polynomials $Q_r(t)$, $\widetilde{Q}_r(t)$, and ratios $S_r(x)/S_1(x)$ ($1 \le r \le 6$).}\label{tab:qpoly}
+{\footnotesize
+\begin{tabular}{@{}rrlll@{}}
+\toprule
+$r$ & $2^{r-1}r!$ & $Q_r(t) \in \mathbb{Z}[t]$ & $\widetilde{Q}_r(t) \in \mathbb{Q}[t]$ & $S_r(x) / S_1(x)$ \\
+\midrule
+$1$ & $1$     & $1$                     & $1$                                    & $1$ \\
+$2$ & $4$     & $-4$                    & $-1$                                   & $-1$ \\
+$3$ & $24$    & $8t + 24$               & $1 + \tfrac{1}{3}t$                    & $1 - \Sigma_1$ \\
+$4$ & $192$   & $-128t - 192$           & $-1 - \tfrac{2}{3}t$                   & $-1 + 2\Sigma_1$ \\
+$5$ & $1{,}920$ & $64t^2 + 1{,}856t + 1{,}920$ & $1 + \tfrac{29}{30}t + \tfrac{1}{30}t^2$ & $1 - \tfrac{29}{10}\Sigma_1 + \tfrac{3}{10}\Sigma_1^2 - \tfrac{1}{10}\theta\Sigma_1$ \\
+$6$ & $23{,}040$ & $-2{,}304t^2 - 28{,}416t - 23{,}040$ & $-1 - \tfrac{37}{30}t - \tfrac{1}{10}t^2$ & $-1 + \tfrac{37}{10}\Sigma_1 - \tfrac{9}{10}\Sigma_1^2 + \tfrac{3}{10}\theta\Sigma_1$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{proposition}[All-$k$ recursive column determination and weight bound; informal companion]\label{prop:allk}
+At $r = 0$, every column generating function $A_k(x) = [y^k] A(x, y)$ for $k \ge 2$ is determined recursively from $A_1(x) = x P_3(x)$ and $S_1(x) = J(x)$ by
+\begin{equation}\label{eq:allk-rec}
+  A_k(x) = -P_3(x) \sum_{r=2}^{k} S_r(x)\, [y^k] \Biggl(\sum_{j=1}^{k-1} A_j(x) y^j\Biggr)^r.
+\end{equation}
+Consequently, $F_k(x) := A_k(x) / (x^k P_{3k}(x))$ belongs to $\mathbb{Q}[\Sigma_1, \theta\Sigma_1, \theta^2\Sigma_1, \dots] = \mathbb{Q}[E_2, E_4, E_6]$ and has even quasimodular weight at most $2\lfloor (k - 1)/2 \rfloor$ for every $k \ge 1$.
+\end{proposition}
+
+\begin{proof}
+At $r = 0$ and $k \ge 2$, $[y^k](x y) = 0$. In~\eqref{eq:taylor-y}, the $j = 1$ summand is $S_1(x) A_k(x)$, whereas for every $2 \le r \le k$, each factor of $B(x, y) = \sum_{j \ge 1} A_j(x) y^j$ has positive $y$-degree, so $[y^k] B(x, y)^r$ depends only on $A_1, \dots, A_{k-1}$. Isolating $S_1(x) A_k(x)$ and multiplying by $P_3(x) = S_1(x)^{-1}$ gives~\eqref{eq:allk-rec}. Assigning standard quasimodular weight $2$ to $\Sigma_1 = (1 - E_2)/24$ and weight $2m + 2$ to $\theta^m \Sigma_1$ (since $12\,\theta E_2 = E_2^2 - E_4$ raises weight by $2$), Proposition~\ref{prop:jacobi} and the Leibniz rule show by induction on $m$ that $\theta^m S_1 / S_1$ has weight at most $2m$ in $\mathbb{Z}[\Sigma_1, \theta\Sigma_1, \dots, \theta^{m-1}\Sigma_1]$. By Theorem~\ref{thm:higher}(i), $\deg Q_r \le \lfloor (r - 1)/2 \rfloor$ places $S_r / S_1$ in weight at most $2\lfloor (r - 1)/2 \rfloor$. Inducting on $k$ via $F_k = -\sum_{r=2}^k (S_r/S_1) \sum_{j_1 + \dots + j_r = k} F_{j_1}\cdots F_{j_r}$ ($j_i \ge 1$), each summand has even weight at most $2\lfloor (r - 1)/2 \rfloor + \sum_{i=1}^r 2\lfloor (j_i - 1)/2 \rfloor \le (r - 1) + (k - r) = k - 1$, hence at most $2\lfloor (k - 1)/2 \rfloor$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:higher}\textup{(ii)}]
+Let $J = S_1$, $\Sigma_1 = \Sigma_1(x)$, and recall $A_1 = x P_3$, $A_2 = A_1^2$, $P_3 J = 1$, and $\theta J = -3\Sigma_1 J$.
+
+\smallskip
+\noindent\textbf{Column $k = 3$.} Expanding~\eqref{eq:taylor-y} at $r = 0, k = 3$ with $[y^3] B^2 = 2 A_1 A_2 = 2 A_1^3$, $[y^3] B^3 = A_1^3$, $S_2 = -J$, and $3 S_3 = (3 + \theta) J$ yields
+\[
+  0 = 3\bigl(J A_3 + S_2 (2 A_1^3) + S_3 A_1^3\bigr) = 3 J (A_3 - A_1^3) + (\theta J) A_1^3 = 3 J\bigl(A_3 - (1 + \Sigma_1) A_1^3\bigr).
+\]
+Dividing coefficients by $3$ in $\mathbb{Z}$ and multiplying by $P_3 = J^{-1}$ gives $A_3 = (1 + \Sigma_1) A_1^3 = (1 + \Sigma_1) x^3 P_9$.
+
+\smallskip
+\noindent\textbf{Column $k = 4$.} Since $24\binom{m}{4} - 24\binom{-1-m}{4} = -8(2m + 1)(m(m + 1) + 3) = -8(2m + 1)(2 t_m + 3)$, we have $3 S_4 = -(3 + 2\theta) J = (-3 + 6\Sigma_1) J$. At $k = 4$, $[y^4] B^2 = 2 A_1 A_3 + A_2^2 = (2(1 + \Sigma_1) + 1) A_1^4 = (3 + 2\Sigma_1) A_1^4$, $[y^4] B^3 = 3 A_1^2 A_2 = 3 A_1^4$, and $[y^4] B^4 = A_1^4$. Substituting into $3 \sum_{r=1}^4 S_r [y^4] B^r = 0$ gives
+\[
+  3 J A_4 + \bigl(-3(3 + 2\Sigma_1) + 3(3 - 3\Sigma_1) + (-3 + 6\Sigma_1)\bigr) J A_1^4 = 3 J\bigl(A_4 - (1 + 3\Sigma_1) A_1^4\bigr) = 0,
+\]
+whence $A_4 = (1 + 3\Sigma_1) A_1^4 = (1 + 3\Sigma_1) x^4 P_{12}$.
+
+\smallskip
+\noindent\textbf{Column $k = 5$.} From $F_5(2m + 1) - F_5(-2m - 1)$, one checks directly that $30\bigl(\binom{m}{5} - \binom{-1-m}{5}\bigr) = (2m + 1)(30 + 29 t_m + t_m^2)$, so $30 S_5 = (30 + 29\theta + \theta^2) J$. Differentiating $\theta J = -3\Sigma_1 J$ via $\theta(f g) = (\theta f) g + f (\theta g)$ gives $\theta^2 J = (9\Sigma_1^2 - 3\theta\Sigma_1) J$, whence
+\[
+  30 S_5 = \bigl(30 - 87\Sigma_1 + 9\Sigma_1^2 - 3\theta\Sigma_1\bigr) J
+  \implies 10 S_5 = \bigl(10 - 29\Sigma_1 + 3\Sigma_1^2 - \theta\Sigma_1\bigr) J.
+\]
+At $k = 5$, the composition coefficients of $B(x, y)$ are:
+\begin{align*}
+  [y^5] B^2 &= 2 A_1 A_4 + 2 A_2 A_3 = \bigl(2(1 + 3\Sigma_1) + 2(1 + \Sigma_1)\bigr) A_1^5 = (4 + 8\Sigma_1) A_1^5, \\
+  [y^5] B^3 &= 3 A_1^2 A_3 + 3 A_1 A_2^2 = \bigl(3(1 + \Sigma_1) + 3\bigr) A_1^5 = (6 + 3\Sigma_1) A_1^5, \\
+  [y^5] B^4 &= 4 A_1^3 A_2 = 4 A_1^5, \qquad [y^5] B^5 = A_1^5.
+\end{align*}
+Multiplying $\sum_{r=1}^5 S_r [y^5] B^r = 0$ by $10 P_3$ and using $S_2/J = -1$, $S_3/J = 1 - \Sigma_1$, and $S_4/J = -1 + 2\Sigma_1$ yields
+\begin{align*}
+  10 A_5 &= \Bigl(10(4 + 8\Sigma_1) - 10(1 - \Sigma_1)(6 + 3\Sigma_1) - 10(-1 + 2\Sigma_1)(4) - (10 - 29\Sigma_1 + 3\Sigma_1^2 - \theta\Sigma_1)\Bigr) A_1^5 \\
+         &= \bigl(10 + 59\Sigma_1 + 27\Sigma_1^2 + \theta\Sigma_1\bigr) x^5 P_{15}(x).
+\end{align*}
+Since $\Sigma_1(0) = 0$, $[x^r](\theta\Sigma_1) = r\sigma_1(r)$, and $[x^r](\Sigma_1^2) = \sum_{j=1}^{r-1} \sigma_1(j)\sigma_1(r - j)$ for $r \ge 1$, extracting $[x^n]$ for $n \ge 3, 4, 5$ gives the stated coefficient formulas for $T(n, 3)$, $T(n, 4)$, and $10\,T(n, 5)$.
+\end{proof}
+
+\begin{corollary}[Linear $\sigma_1, \sigma_3$ formula for Column $5$; informal companion]\label{cor:k5-sigma3}
+For every integer $n \ge 5$,
+\[
+  T(n, 5) = p_{15}(n - 5) + \sum_{r=1}^{n-5} \frac{(49 - 10r)\sigma_1(r) + 9\sigma_3(r)}{8}\, p_{15}(n - 5 - r),
+\]
+and every convolution weight $c_5(r) := \bigl((49 - 10r)\sigma_1(r) + 9\sigma_3(r)\bigr)/8$ ($r \ge 1$) is an integer.
+\end{corollary}
+
+\begin{proof}
+By Ramanujan's classical Eisenstein-series convolution identity~\cite{Ramanujan16} $12\,\Sigma_1(x)^2 = 5\,\Sigma_3(x) - 6\,\theta\Sigma_1(x) + \Sigma_1(x)$, substituting $\Sigma_1^2 = \frac{5}{12}\Sigma_3 - \frac{1}{2}\theta\Sigma_1 + \frac{1}{12}\Sigma_1$ into Theorem~\ref{thm:higher}(ii) gives
+\[
+  \frac{A_5(x)}{x^5 P_{15}(x)} = 1 + \left(\frac{59}{10} + \frac{27}{120}\right)\Sigma_1 + \left(\frac{1}{10} - \frac{27}{20}\right)\theta\Sigma_1 + \frac{135}{120}\Sigma_3
+  = 1 + \frac{49}{8}\Sigma_1 - \frac{5}{4}\theta\Sigma_1 + \frac{9}{8}\Sigma_3.
+\]
+Extracting $[x^n]$ yields the formula; since $A_5(x) \in \mathbb{Z}\llbracket x \rrbracket$ and $P_{15}(x) \in 1 + x\mathbb{Z}\llbracket x \rrbracket$ is a unit over $\mathbb{Z}$, $A_5(x)/(x^5 P_{15}(x)) \in \mathbb{Z}\llbracket x \rrbracket$, so $c_5(r) \in \mathbb{Z}$ for all $r \ge 1$ (e.g., $c_5(1), \dots, c_5(6) = 6, 21, 41, 90, 141, 267$).
+\end{proof}
+
+\section{Formalization in Lean 4}\label{sec:formal}
+
+The formalization uses Lean~4 toolchain \texttt{leanprover/\allowbreak lean4:\allowbreak v4.36.0} and Mathlib \texttt{v4.36.0} (commit \texttt{fc4f59e5\allowbreak 77feb1a4\allowbreak 956671bc\allowbreak 04ac18aa\allowbreak af8cd842})~\cite{Mathlib20}, with Lean's \texttt{module} system, \texttt{autoImplicit = false}, and \texttt{relaxedAutoImplicit = false}. Shared problem definitions reside in \texttt{A355350/\allowbreak Defs.\allowbreak lean}, matching the definition block of \texttt{Challenge.\allowbreak lean} token for token so \texttt{Solution.\allowbreak lean} never imports \texttt{Challenge.\allowbreak lean}'s \texttt{sorry} placeholders:
+\begin{enumerate}[leftmargin=2em]
+  \item \textbf{Comparator-selected declarations (\texttt{comparator.json}):} In namespace \texttt{OeisA355350}, \texttt{Challenge.\allowbreak lean} states $12$ target theorems proved in \texttt{Solution.\allowbreak lean} with zero \texttt{sorry} or \texttt{native\_\allowbreak decide}, using only the standard axioms \texttt{propext}, \texttt{Classical.\allowbreak choice}, and \texttt{Quot.\allowbreak sound}:
+  \begin{itemize}[leftmargin=1.5em]
+    \item Theorem~\ref{thm:exist} (existence and uniqueness $\exists!\,A$ across $r = 0$ and all $r \in \mathbb{Z}$, with normalization and triangularity in \texttt{A355350/}): \texttt{hanna\_\allowbreak series\_\allowbreak exists\_unique} and \texttt{hanna\_\allowbreak param\_\allowbreak series\_\allowbreak exists\_unique};
+    \item Theorem~\ref{thm:c1c2} (coefficient identities for Hanna's Conjectures~(C.1) and~(C.2) and their universal $r \in \mathbb{Z}$ extensions, with generating-series forms in \texttt{A355350/}): \texttt{hanna\_\allowbreak conjecture\_\allowbreak C1}, \texttt{hanna\_\allowbreak conjecture\_\allowbreak C2}, \texttt{hanna\_\allowbreak param\_\allowbreak conjecture\_\allowbreak C1}, and \texttt{hanna\_\allowbreak param\_\allowbreak conjecture\_\allowbreak C2};
+    \item Theorem~\ref{thm:higher}(ii) (coefficient $\sigma_1$-convolutions for Columns $3$, $4$, and $5$ of OEIS A355350): \texttt{hanna\_\allowbreak column\_\allowbreak 3\_\allowbreak sigma1}, \texttt{hanna\_\allowbreak column\_\allowbreak 4\_\allowbreak sigma1}, and \texttt{hanna\_\allowbreak column\_\allowbreak 5\_\allowbreak sigma1};
+    \item Theorem~\ref{thm:higher}(i) (existence $\exists\,P \in \mathbb{Z}[X]$ with $2^{r-1} r!\, S_r(X) = P(\theta) S_1(X)$ and $\deg P \le \lfloor (r - 1)/2 \rfloor$ for binomial order $r \ge 1$ in $\mathbb{N}$, with explicit witness \texttt{operatorPoly} in \texttt{A355350/}): \texttt{pairedBinomSeries\_\allowbreak exists\_\allowbreak operatorPoly};
+    \item Cube-identity part of Proposition~\ref{prop:jacobi} in $\mathbb{Z}\llbracket X \rrbracket$ and the $16$-value initial check ($15$ triangular entries across $0 \le k \le n \le 4$ plus $T(0, 1) = 0$, including $T(4, 3) = 10$): \texttt{jacobi\_\allowbreak cube\_\allowbreak identity} and \texttt{hanna\_\allowbreak initial\_\allowbreak values}.
+  \end{itemize}
+  \item \textbf{Internal modules and unselected Lean companions (\texttt{A355350/}):}
+  \begin{itemize}[leftmargin=1.5em]
+    \item \texttt{A355350/\allowbreak Pairing.\allowbreak lean}: proves Lemma~\ref{lem:pairing} via finite-interval pairing in \texttt{sum\_\allowbreak Icc\_\allowbreak hannaTerm\_\allowbreak eq\_\allowbreak sum\_\allowbreak range\_\allowbreak paired}, the reductions \texttt{isHannaParamSeries\_\allowbreak iff\_\allowbreak paired\_\allowbreak hasSum} and \texttt{isHannaParamSeries\_\allowbreak iff\_\allowbreak forall\_\allowbreak coeff}, and the constant-term normalization lemma \texttt{constantCoeff\_\allowbreak eq\_\allowbreak one\_\allowbreak of\_\allowbreak isHannaParamSeries}.
+    \item \texttt{A355350/\allowbreak JacobiCube.\allowbreak lean}: proves Proposition~\ref{prop:jacobi} over any commutative ring \texttt{R} without domain hypotheses (using Mathlib's \texttt{hasProd\_\allowbreak one\_\allowbreak sub\_\allowbreak X\_\allowbreak pow} in \texttt{Pentagonal.\allowbreak PowerSeries}), establishing \texttt{pentagonalSeries\_\allowbreak pow\_\allowbreak three}, \texttt{hasProd\_\allowbreak one\_\allowbreak sub\_\allowbreak X\_\allowbreak pow\_\allowbreak three}, the derivatives \texttt{X\_\allowbreak mul\_\allowbreak derivative\_\allowbreak pentagonalSeries} and \texttt{X\_\allowbreak mul\_\allowbreak derivative\_\allowbreak jacobiCubeSeries}, and \texttt{jacobi\_\allowbreak cube\_\allowbreak identity\_\allowbreak proof}.
+    \item \texttt{A355350/\allowbreak ColoredPartitions.\allowbreak lean}: proves over any commutative ring \texttt{R} the colored-partition power coefficient formula \texttt{coeff\_\allowbreak partitionGenFun\_\allowbreak pow} together with the reciprocal series identity \texttt{partitionGenFun\_\allowbreak pow\_\allowbreak three\_\allowbreak mul\_\allowbreak jacobiCubeSeries}.
+    \item \texttt{A355350/\allowbreak Existence.\allowbreak lean} and \texttt{A355350/\allowbreak Columns.\allowbreak lean}: prove existence, uniqueness, triangularity (\texttt{TParam\_\allowbreak eq\_\allowbreak zero\_\allowbreak of\_\allowbreak lt}), $A_r(x, 0) = 1$ (\texttt{colSeries\_\allowbreak zero}), generalized integer binomial Taylor remainders (\texttt{dvd\_\allowbreak zpow\_\allowbreak sub\_\allowbreak zbinomSum}), the bivariate-to-column homomorphism \texttt{toYSeries}, and the closed-form proofs for Columns $k = 1, 2, 3, 4, 5$ and \texttt{hanna\_\allowbreak initial\_\allowbreak values\_\allowbreak proof}.
+    \item \texttt{A355350/\allowbreak HigherColumns.\allowbreak lean} and \texttt{Solution.\allowbreak lean}: construct explicit operator polynomials \texttt{operatorPoly} (\texttt{natDegree\_\allowbreak operatorPoly\_\allowbreak le} and \texttt{smul\_\allowbreak pairedBinomSeries\_\allowbreak eq\_\allowbreak aeval\_\allowbreak operatorPoly}) and combine the formal $[y^5]$ bivariate-to-column bridge with \texttt{thirty\_\allowbreak mul\_\allowbreak pairedBinomSeries\_\allowbreak five}, \texttt{ten\_\allowbreak mul\_\allowbreak S5\_\allowbreak of\_\allowbreak logDeriv}, \texttt{ten\_\allowbreak mul\_\allowbreak A5\_\allowbreak eq\_\allowbreak of\_\allowbreak column\_\allowbreak eqs}, and \texttt{ten\_\allowbreak mul\_\allowbreak coeff\_\allowbreak A5\_\allowbreak sigma1} to discharge \texttt{hanna\_\allowbreak column\_\allowbreak 5\_\allowbreak sigma1} via \texttt{A355350/\allowbreak Columns.\allowbreak lean}.
+    \item \texttt{A355350/\allowbreak Audit.\allowbreak lean}: establishes \texttt{colored\allowbreak Partition\allowbreak Equiv\allowbreak Multiset}, the computable mirror identity \texttt{colored\allowbreak Partition\allowbreak Count\_\allowbreak eq\_\allowbreak mirror}, and kernel-checked \texttt{decide} value checks for A000716 (\texttt{a000716\_\allowbreak initial\_\allowbreak locks}), A023005 (\texttt{a023005\_\allowbreak initial\_\allowbreak locks}), $p_9(1) = 9$ (\texttt{colored\allowbreak Partition\allowbreak Count\_\allowbreak nine\_\allowbreak one}), $T(4, 3) \neq\allowbreak p_9(1)$ (\texttt{T\_\allowbreak four\_\allowbreak three\_\allowbreak ne\_\allowbreak p9\_\allowbreak one}), and Columns $1$--$2$ for $n \le 4$ (\texttt{hanna\_\allowbreak initial\_\allowbreak columns\_\allowbreak match\_\allowbreak partitions}), with zero \texttt{native\_\allowbreak decide}.
+  \end{itemize}
+  \item \textbf{Informal / script-verified companions:} Only Proposition~\ref{prop:allk} (the $r = 0$ all-$k$ recurrence~\eqref{eq:allk-rec} for $k \ge 2$) and Corollary~\ref{cor:k5-sigma3} (the Ramanujan $\sigma_1, \sigma_3$ linear reformulation of Column $5$) remain informal companion statements proved in Section~\ref{sec:higher} and checked computationally through $n = 28, k = 6$ in Python.
+\end{enumerate}
+
+\section{Computational methods and reproducibility}\label{sec:comp}
+
+To provide an independent non-Lean check, the standalone script \texttt{verify/\allowbreak check\_\allowbreak a355350.\allowbreak py} uses Python's exact \texttt{int} and \texttt{fractions.\allowbreak Fraction} arithmetic (sharing zero code with Lean) to compute $A(x, y)$ at $r = 0$ row by row and verify:
+\begin{itemize}[leftmargin=2em]
+  \item exact satisfaction of both the truncated Laurent sum $[-M, M]$ and the paired sum $[0, M]$ across $0 \le n \le 28, 0 \le k \le 6$ at $M = 8, 9$, plus partial-sum pairing agreement on $[-M' - 1, M']$ for $0 \le M' \le 8$ ($0$ mismatches);
+  \item exact agreement with OEIS prefixes of A000716 ($12$ terms), A023005 ($11$ terms), and all $66$ full-triangle entries of A355350 rows $0..10$ (transcribed from \texttt{oeis/\allowbreak oeisdata}), Theorem~\ref{thm:c1c2} at $r = 0$ ($k = 1, 2$), Theorem~\ref{thm:higher}(ii) ($k = 3, 4, 5$), Corollary~\ref{cor:k5-sigma3} ($c_5(1..6) = 6, 21, 41, 90, 141, 267$, $5{,}760\,F_5$, the $F_7$ weight-$4$ obstruction determinant $1{,}536$, and $0$ mismatches/integrality failures for $1 \le n \le 28$), scaled and normalized operator polynomials $Q_j, \widetilde{Q}_j$ ($1 \le j \le 6$), symbolic $\Sigma_1$ ratios ($1 \le k \le 5$), and Proposition~\ref{prop:allk} at $r = 0$ across $0 \le n \le 28, 1 \le k \le 6$ ($0$ mismatches);
+  \item exact finite $q$-binomial Cauchy Laurent, $z = 1$ derivative, denominator-cleared polynomial, and modulo-$x^N$ Jacobi cube identities for every $1 \le N \le 22$ ($0$ mismatches);
+  \item three deliberate single-cell perturbation controls in \texttt{--selftest} at the default bounds $n \le 28, k \le 6$ (\texttt{T(4,2)+1}, \texttt{T(12,5)-1}, \texttt{T(28,6)+1}), all $3/3$ rejected directly by both Hanna's equation ($69$, $7$, $1$ Laurent mismatches) and the column recurrence ($1$, $1$, $1$ recurrence mismatches, while the $k \le 5$ / $n \le 10$ closed-form and OEIS check rejects the two in-range controls; at smaller \texttt{--n-max}/\texttt{--k-max}, column checks for $k > K$ are skipped and duplicate clamped control cells are deduplicated).
+\end{itemize}
+From the repository root, the build and verification suite run via:
+\begin{verbatim}
+  lake exe cache get
+  lake build Challenge Solution A355350
+  lake env leanchecker -v Challenge
+  lake env leanchecker --fresh Solution
+  python verify/check_a355350.py --selftest
+\end{verbatim}
+
+\section{Related work and status of the problem}\label{sec:related}
+
+\noindent\textbf{Originator entries and OEIS status.} OEIS A355350 was authored by Paul D. Hanna~\cite{Hanna355350} on June 29, 2022 and approved at \texttt{revision = 7} on June 30, 2022 (\texttt{2022-06-30T10:39:21-04:00}; archived in \texttt{oeis/\allowbreak oeisdata} commit \texttt{a127d46d\allowbreak e33c653c\allowbreak 365bc87c\allowbreak 6eea8762\allowbreak 0fd4dba7}). Querying the live OEIS JSON and revision history on December 13, 2026 confirmed zero subsequent edits in $4.5$ years: Conjectures~(C.1) and~(C.2) (referencing Sloane's A000716~\cite{Sloane000716} and Wilson's A023005~\cite{Wilson023005}) remain listed under \texttt{Conjectures:} with no external proof link or SeqFan resolution, while Hanna's entry already provides the Jacobi triple product specialization Formula~(2) of~\eqref{eq:hanna-a355350} and an empirical row-by-row PARI recursion (distinguished here from our formal proof of global well-posedness in $(\mathbb{Z}\llbracket x, y \rrbracket)^\times$). Cross-referenced specializations A355351--A355357 and central-term sequence A354658 contain definitions and reported leading asymptotic estimates by Vaclav Kotesovec (on A354658, June 8, 2022, and on A355351 and A355357, February 1, 2024); Hanna's related Ramanujan-theta table A354650 ($-y = f(-x, -A)$) defines a distinct sequence. No priority claim is inferred from OEIS metadata.
+
+\smallskip
+\noindent\textbf{Sibling formalization prior art (\texttt{Foundation-0/math0}).} Hanna's sibling entry OEIS A355360~\cite{Hanna355360} (authored July 19, 2022, approved \texttt{revision = 7} on July 20, 2022) corresponds to $r = 1$ in~\eqref{eq:hanna-param}. On October 29, 2026, \texttt{Foundation-0/\allowbreak math0}~\cite{Math0A355360} in directory \texttt{results/\allowbreak oeis-\allowbreak a355360} and Lean file \texttt{lean/\allowbreak Math0/\allowbreak Frontier/\allowbreak OEIS/\allowbreak A355360.\allowbreak lean} (commit \texttt{9d3d4159\allowbreak 419c3ced\allowbreak a5050651\allowbreak 8ee58d71\allowbreak f225465b}) proved both A355360 coefficient identities ($k = 1, 2$) across all row indices in its recursive polynomial-list encoding, using modulo-$y^3$ quotient reduction in $\mathbb{Z}[y]/(y^3)$, $n \leftrightarrow -1 - n$ pairing, and Gaussian $q$-binomial differentiation at $u = 1$ (with its assessment outlining the short triple-product argument for the initial two columns and recording under \emph{Related entries}: ``\texttt{A355350: same column conjectures, still open}''). Relative to \texttt{math0}'s $r = 1$ result, the present work establishes global bivariate existence and uniqueness in $\mathbb{Z}\llbracket x, y \rrbracket$ across all $r \in \mathbb{Z}$ (Theorem~\ref{thm:exist}), resolves OEIS A355350 Conjectures~(C.1) and~(C.2) while recovering \texttt{math0}'s $r = 1$ formulas inside $\mathbb{Z}\llbracket x, y \rrbracket$ (Theorem~\ref{thm:c1c2}), and proves the scaled integer-operator reduction and $k = 3, 4, 5$ divisor-sum convolutions (Theorem~\ref{thm:higher}).
+
+\smallskip
+\noindent\textbf{MacMahon divisor-sum operators and Andrews--Rose (2013).} Expanding Hanna's triple-product Formula~(2) around $A = 1 + w$ connects the paired binomial ratios $S_r(x)/S_1(x)$ to MacMahon's generalized divisor-sum generating functions $U_j(x) =\allowbreak \sum_{1 \le m_1 < \dots < m_j}\allowbreak x^{m_1+\dots+m_j}/\allowbreak \prod_{i=1}^j (1 - x^{m_i})^2$ via $S_r(x)/S_1(x) =\allowbreak (-1)^{r-1}\allowbreak \sum_{j=0}^{\lfloor(r-1)/2\rfloor}\allowbreak (-1)^j\allowbreak \binom{r-j-1}{j} U_j(x)$. Andrews and Rose~\cite[Theorem~1 and Corollaries~2--4]{AndrewsRose13} expressed $U_j$ through degree-$j$ Euler differential operators acting on $(x; x)_\infty^3$ via Chebyshev polynomials and deduced quasimodularity; because each $(2j + 1)!$ divides $r!$ for $2j + 1 \le r$, their Corollary~2 and the MacMahon change of basis already yield an integer-coefficient operator after multiplication by $r!$. Theorem~\ref{thm:higher}(i) provides a direct, self-contained Lean~4 proof of the sufficient scaling $2^{r-1}r!$ from odd-integer falling factorials without formalizing Chebyshev polynomials or $U_j$, while Theorem~\ref{thm:higher}(ii) uses low-order operator identities and nonlinear composition in $y$ to derive explicit divisor-sum convolutions for Hanna's columns $k = 3, 4, 5$.
+
+\smallskip
+\noindent\textbf{Classical and formalized Jacobi cube and divisor-sum precedents.} Jacobi's bilateral triple product~\cite[Sec.~64, pp.~182--183]{Jacobi29} and cube identity $\prod_{n \ge 1}(1 - q^n)^3 = \sum_{m \ge 0}(-1)^m(2m + 1)q^{m(m+1)/2}$~\cite[Sec.~66, Eq.~(5), p.~185, and Eq.~(7), p.~186]{Jacobi29}, Rothe's finite $q$-binomial polynomial identity~\cite[Vorrede, p.~xxix]{Rothe11}, finite $q$-binomial proofs of the triple product and cube identity~\cite{Cauchy43,Hirschhorn17,Grinberg26}, Euler-series proofs of the triple product~\cite{Andrews65,Andrews76,Sambale23} (with Hirschhorn~\cite{Hirschhorn85} differentiating a specialized triple product to prove Jacobi's two-square theorem), and Euler's divisor-sum logarithmic derivative~\cite[Cap.~XVI]{Euler48} (formalized here in \texttt{X\_\allowbreak mul\_\allowbreak derivative\_\allowbreak jacobiCubeSeries}) are classical. Although Jacobi's triple product and cube identity are not in Mathlib \texttt{v4.36.0} (which includes Euler's pentagonal number theorem \texttt{PowerSeries.\allowbreak pentagonalSeries} by Wang et al.~\cite{Mathlib20}), external proof-assistant formalizations of Jacobi's triple product, cube identity, or cubic $3$-dissection exist in:
+\begin{itemize}[leftmargin=2em]
+  \item Lau, Lee, and Ono~\cite{LLO26} (\texttt{arXiv:\allowbreak 2607.\allowbreak 01544v3}, \texttt{Axiom\allowbreak Math/\allowbreak Rogers\allowbreak Ramanujan}, proving \texttt{jacobi\_\allowbreak triple\_\allowbreak product} in \texttt{Jacobi\allowbreak Triple\allowbreak Product/\allowbreak Basic.\allowbreak lean} and \texttt{hasSum\_\allowbreak qPochhammer\allowbreak Inf\_\allowbreak self\_\allowbreak pow\_\allowbreak three\_\allowbreak power\allowbreak Series} in \texttt{Jacobi\allowbreak Triangular.\allowbreak lean}; their separate archive \texttt{Axiom\allowbreak Math/\allowbreak Rogers\allowbreak Ramanujan-\allowbreak artifacts} holds the \texttt{sorry}-placeholder benchmark statement \texttt{problem.\allowbreak lean});
+  \item \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak papers}~\cite{FormalPapers26} in module \texttt{Theta\allowbreak Asymptotics.\allowbreak lean}, which proves \texttt{pentagonal\allowbreak Series\_\allowbreak cube\_\allowbreak eq\_\allowbreak jacobi\allowbreak Cube\allowbreak Series} (without the $-3\Sigma_1$ logarithmic derivative);
+  \item \texttt{Foundation-0/\allowbreak math0}~\cite{Math0A355360} (modulo-$X^{n+1}$ cube congruence \texttt{jacobi\_\allowbreak cg}), \texttt{primary\allowbreak hosting/\allowbreak brockian-\allowbreak mathematics}~\cite{Brockian26} (proving \texttt{Brockian.\allowbreak Ramanujan7.\allowbreak jacobi\_\allowbreak cube} over the \texttt{Power\allowbreak Series} \texttt{(ZMod 7)} ring in \texttt{Brockian\_\allowbreak Ramanujan7\_\allowbreak qb\_\allowbreak succ\_\allowbreak succ.\allowbreak lean}), Mizuno~\cite{Mizuno26} (cubic $3$-dissection \texttt{jacobi\_\allowbreak cube\_\allowbreak a2} in \texttt{yuma-\allowbreak mizuno/\allowbreak KR-\allowbreak mod9-\allowbreak lean}), and \texttt{facebook\allowbreak research/\allowbreak atlas-\allowbreak lean}~\cite{AtlasLean26} (complex-disc \texttt{jacobi\_\allowbreak cube\_\allowbreak euler\_\allowbreak product\_\allowbreak hasSum} in \texttt{Jacobi\allowbreak Cube\allowbreak Euler\allowbreak Product.\allowbreak lean});
+  \item Sharma~\cite{Sharma26} (\texttt{raghavs1729/\allowbreak Research-\allowbreak Math}, proving Jacobi triple product specializations \texttt{jtp\_\allowbreak theta} and \texttt{jtp\_\allowbreak gen}), Eberl and collaborators~\cite{Eberl24,ELP26} (Isabelle/HOL AFP \texttt{Theta\_\allowbreak Functions}, release \texttt{2026-10-26}, proving Jacobi's triple product and $\vartheta_1'(q) = \vartheta_2(q)\vartheta_3(q)\vartheta_4(q)$), and \texttt{tomdif/\allowbreak Ramanujan\allowbreak Lean}~\cite{RamanujanLean26} (\texttt{sorry}-free conditional coefficient reduction \texttt{jacobi\_\allowbreak cube\_\allowbreak identity\_\allowbreak of\_\allowbreak coeff} and degree-$< 48$ \texttt{decide +kernel} certificate \texttt{jacobi\_\allowbreak cube\_\allowbreak rung2} in \texttt{Mock\allowbreak Theta5\allowbreak Jacobi\allowbreak Cube.\allowbreak lean}).
+\end{itemize}
+Accordingly, no mathematical or formalization priority is claimed for Proposition~\ref{prop:jacobi}.
+
+\smallskip
+\noindent\textbf{Scope of prior-art verification (December 13, 2026).} Searches conducted on December 13, 2026 across \texttt{oeis/\allowbreak oeisdata} (commit \texttt{a127\allowbreak d46d\allowbreak e33c\allowbreak 653c\allowbreak 365b\allowbreak c87c\allowbreak 6eea\allowbreak 8762\allowbreak 0fd4\allowbreak dba7}) and live OEIS JSON and revision history, the Palomar Formalization Registry (\texttt{data.\allowbreak palomar-\allowbreak registry.\allowbreak org}), \texttt{Chaloupe\allowbreak Music/\allowbreak lean-\allowbreak proof-\allowbreak index} (commit \texttt{93\allowbreak c1\allowbreak 04\allowbreak 47\allowbreak 3b\allowbreak 54\allowbreak 01\allowbreak 9f\allowbreak 60\allowbreak a7\allowbreak 54\allowbreak 91\allowbreak e6\allowbreak 8d\allowbreak 61\allowbreak 9c\allowbreak 8b\allowbreak 67\allowbreak 55\allowbreak 54}, \texttt{2026-\allowbreak 12-\allowbreak 08} snapshot; because it joins primarily on \texttt{formal-\allowbreak conjectures} declaration names and matches PLBY by Erd\H{o}s problem number, its silence is limited evidence for an unindexed OEIS entry and was supplemented by direct searches of \texttt{left\allowbreak to\allowbreak solve2/\allowbreak open-\allowbreak math-\allowbreak agents}, \texttt{the-\allowbreak omega-\allowbreak institute/\allowbreak trureturing}, \texttt{Foundation-0/\allowbreak math0} at \texttt{9d3d\allowbreak 4159\allowbreak 419c\allowbreak 3ced\allowbreak a505\allowbreak 0651\allowbreak 8ee5\allowbreak 8d71\allowbreak f225\allowbreak 465b}, \texttt{The\allowbreak Justin\allowbreak Sun\allowbreak Prize/\allowbreak awards}, GitHub, and GitLab), \texttt{google-\allowbreak deepmind/\allowbreak formal-\allowbreak conjec\allowbreak tures}, MathOverflow, MathSE, arXiv (via the baseline API, DataCite \texttt{10.48550/\allowbreak arXiv.*}, and Jina Reader), Zenodo, Crossref, DataCite, OpenCitations COCI, OSF, and the Isabelle AFP (release \texttt{2026-10-26}) found no prior proof or formalization of OEIS A355350 Conjectures~(C.1) and~(C.2) or its higher-column divisor-sum identities. Private repositories, unindexed web pages, works under peer review, and endpoints that returned rate-limit or anti-bot responses during the audit window (OpenAlex, Semantic Scholar, Codeberg, Exa, DBLP, and DuckDuckGo HTML) are not excluded, and no priority claim is made.
+
+\section{Conclusion and open problems}\label{sec:conclusion}
+
+Pairing $m \leftrightarrow -1 - m$ in Hanna's bi-infinite defining equation reduces the column hierarchy of $A_r(x, y)$ to an explicit differential-operator algebra generated by $\theta = x \frac{d}{dx}$ acting on Jacobi's cube series $S_1(x)$. Two natural problems remain open:
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Arithmetic denominators in the graded quasimodular ring:} By Proposition~\ref{prop:allk}, the ratio $F_k(x) := \allowbreak A_k(x) / (x^k P_{3k}(x))$ has even quasimodular weight at most $2\lfloor (k - 1)/2 \rfloor$ in $\mathbb{Z}\llbracket x \rrbracket \cap \mathbb{Q}[E_2, E_4, E_6]$, where $E_2 = 1 - 24\Sigma_1$, $E_4 = 1 + 240\Sigma_3$, and $E_6 = 1 - 504\Sigma_5$. At $k = 5$, $F_5$ has least common denominator $8$ in the weight-$\le 4$ basis $(1, \Sigma_1, \theta\Sigma_1, \Sigma_3)$ of Corollary~\ref{cor:k5-sigma3} and least common denominator $5{,}760$ in $(1, E_2, E_2^2, E_4)$ ($F_5 = (7{,}203 - 1{,}470\,E_2 + 25\,E_2^2 + 2\,E_4)/5{,}760$). At $k = 6$, substituting $[y^6]B^2 / A_1^6 = 5 + \frac{99}{5}\Sigma_1 + \frac{32}{5}\Sigma_1^2 + \frac{1}{5}\theta\Sigma_1$, $[y^6]B^3 / A_1^6 = 10 + 15\Sigma_1$, $[y^6]B^4 / A_1^6 = 10 + 4\Sigma_1$, $[y^6]B^5 / A_1^6 = 5$, $[y^6]B^6 / A_1^6 = 1$, and Table~\ref{tab:qpoly} into~\eqref{eq:allk-rec} gives $F_6 = 1 + \frac{48}{5}\Sigma_1 + \frac{64}{5}\Sigma_1^2 + \frac{2}{5}\theta\Sigma_1 = 1 + \frac{32}{3}\Sigma_1 - 6\theta\Sigma_1 + \frac{16}{3}\Sigma_3$ (still weight $\le 4$), whereas $F_7 = 1 + 15x + 85x^2 + 302x^3 + 855x^4 + \cdots$ leaves weight $\le 4$ with determinant $1{,}536$ against $\Sigma_1, \theta\Sigma_1, \Sigma_3$. Determining the exact least common denominators of $F_k$ for all $k \ge 5$ in the graded monomial bases $\{E_2^a E_4^b E_6^c : 2a + 4b + 6c \le 2\lfloor(k-1)/2\rfloor\}$ and $\{\Sigma_1^a \Sigma_3^b \Sigma_5^c : 2a + 4b + 6c \le 2\lfloor(k-1)/2\rfloor\}$ remains open.
+  \item \emph{Diagonal and specialization sequences:} Establishing leading asymptotics for the antidiagonal sums (OEIS A355356, which currently has no recorded estimate) and exact congruences or higher-order expansions beyond Kotesovec's reported leading estimates for row sums $A(x, 1)$ (OEIS A355351), OEIS A355357, and central coefficients $T(2n, n)$ (OEIS A354658).
+\end{enumerate}
+
+\section*{Acknowledgements}
+
+The author thanks Paul D. Hanna for contributing OEIS A355350 and OEIS A355360, and thanks the maintainers of the OEIS, Lean~4, and Mathlib for the open mathematical infrastructure supporting this work.
+
+\section{Disclosure of AI assistance}\label{sec:ai}
+
+Google Antigravity (model \texttt{gemini-4-carbon}, Google DeepMind) carried out candidate screening, literature and code-forge prior-art sweeps, algebraic proof derivations, standalone Python verification scripts, Lean~4 formalization, and manuscript drafting under the direction of Lucas Daniel Flowers. Google Antigravity (model \texttt{gemini-4-neon}, Google DeepMind) performed an independent second-model read-only prior-art check, and OpenAI Codex CLI (model \texttt{gpt-6.2-sol}, OpenAI) performed cross-family read-only pre-submission AI editorial review of the repository package. No AI system is listed as an author, and the human author takes full responsibility for all mathematical and formal content.
+
+\section*{Code and data availability}
+
+This manuscript (arXiv categories \texttt{math.NT}, \texttt{math.CO}; MSC 2020 Primary \texttt{11P81}, Secondary \texttt{05A17}, \texttt{05A15}, \texttt{11F11}, \texttt{68V20}) is co-released in the repository snapshot alongside \texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{A355350/}, \texttt{comparator.json}, \texttt{formalization.yaml}, and \texttt{verify/check\_a355350.py}, staged for public release at \url{https://github.com/lflowers01/oeis-a355350} and archival in \url{https://github.com/PalomarArchive} upon registration.
+
+\begin{thebibliography}{99}
+
+\bibitem{Andrews65}
+G.~E.~Andrews,
+\emph{A simple proof of Jacobi's triple product identity},
+Proc. Amer. Math. Soc. \textbf{16} (1965), 333--334.
+\href{https://doi.org/10.1090/s0002-9939-1965-0171725-x}{doi:10.1090/s0002-9939-1965-0171725-x}
+
+\bibitem{Andrews76}
+G.~E.~Andrews,
+\emph{The Theory of Partitions},
+Encyclopedia of Mathematics and its Applications, vol.~2, Addison-Wesley, Reading, MA (1976); reprinted Cambridge Univ. Press (1984).
+\href{https://doi.org/10.1017/CBO9780511608650}{doi:10.1017/CBO9780511608650}
+
+\bibitem{AndrewsRose13}
+G.~E.~Andrews and S.~C.~F.~Rose,
+\emph{MacMahon's sum-of-divisors functions, Chebyshev polynomials, and quasi-modular forms},
+J. Reine Angew. Math. \textbf{676} (2013), 97--103
+(\href{https://arxiv.org/abs/1010.5769}{arXiv:1010.5769}).
+\href{https://doi.org/10.1515/crelle.2011.179}{doi:10.1515/crelle.2011.179}
+
+\bibitem{AtlasLean26}
+Facebook AI Research (\texttt{facebookresearch/\allowbreak atlas-\allowbreak lean}),
+\emph{Analytic Euler-product transfer of Jacobi's cube identity},
+Lean~4 module \texttt{MathlibExt/\allowbreak NumberTheory/\allowbreak ModularForms/\allowbreak JacobiTheta/\allowbreak JacobiCubeEulerProduct.\allowbreak lean} (2026),
+\url{https://github.com/facebookresearch/atlas-lean/blob/24c77411d37f17e76626a2f859fddc562bb36fcd/MathlibExt/NumberTheory/ModularForms/JacobiTheta/JacobiCubeEulerProduct.lean}.
+
+\bibitem{Brockian26}
+Brockian Mathematics (\texttt{primaryhosting/brockian-mathematics}),
+\emph{Formal power series Jacobi cube proof over \texttt{ZMod 7} for Ramanujan's mod-$7$ partition congruence},
+Lean~4 file \texttt{aristotle/\allowbreak best\_\allowbreak proofs/\allowbreak Brockian\_\allowbreak Ramanujan7\_\allowbreak qb\_\allowbreak succ\_\allowbreak succ.\allowbreak lean} (line~1224, 2026),
+\url{https://github.com/primaryhosting/brockian-mathematics/blob/29426ff65b6f1fd68d594e529632eb79b5be3089/aristotle/best_proofs/Brockian_Ramanujan7_qb_succ_succ.lean}.
+
+\bibitem{Cauchy43}
+A.-L.~Cauchy,
+\emph{M\'emoire sur les fonctions dont plusieurs valeurs sont li\'ees entre elles par une \'equation lin\'eaire, et sur diverses transformations de produits compos\'es d'un nombre ind\'efini de facteurs},
+C. R. Acad. Sci. Paris \textbf{17} (1843), 523--531.
+
+\bibitem{Eberl24}
+M.~Eberl,
+\emph{Jacobi's Theta Functions},
+Archive of Formal Proofs (entry \texttt{Theta\_Functions}, Dec.~2, 2024; release \texttt{2026-10-26}),
+\url{https://isa-afp.org/release/afp-Theta_Functions-2026-10-26.tar.gz} (\url{https://www.isa-afp.org/entries/Theta_Functions.html}).
+
+\bibitem{ELP26}
+M.~Eberl, W.~Li, and L.~C.~Paulson,
+\emph{From Weierstra{\ss} to Dedekind via Jacobi: Formalising Foundations of Modular Forms},
+in \emph{17th International Conference on Interactive Theorem Proving (ITP 2026)}, LIPIcs, Schloss Dagstuhl (2026), art.~23.
+\href{https://doi.org/10.4230/LIPIcs.ITP.2026.23}{doi:10.4230/LIPIcs.ITP.2026.23}
+
+\bibitem{Euler48}
+L.~Euler,
+\emph{Introductio in Analysin Infinitorum},
+Tomus Primus, M.-M.~Bousquet, Lausanne (1748), Cap.~XVI.
+
+\bibitem{FormalPapers26}
+Google DeepMind (\texttt{google-deepmind/formal-papers}),
+\emph{Formal power series Jacobi cube and theta-asymptotic module},
+Lean~4 module \texttt{PaperLib/\allowbreak NumberTheory/\allowbreak QSeries/\allowbreak ThetaAsymptotics.\allowbreak lean} (2026),
+\url{https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/QSeries/ThetaAsymptotics.lean}.
+
+\bibitem{Grinberg26}
+D.~Grinberg,
+\emph{An Introduction to Algebraic Combinatorics},
+lecture notes, version~2 (Nov.~22, 2026),
+\href{https://arxiv.org/abs/2506.00738v2}{arXiv:\allowbreak 2506.00738v2}.
+
+\bibitem{Hanna355350}
+P.~D.~Hanna,
+\emph{Sequence A355350 in The On-Line Encyclopedia of Integer Sequences}
+(authored June~29, 2022; approved \texttt{revision = 7}, \texttt{2022-06-30T10:39:21-04:00}),
+\url{https://oeis.org/A355350} (retrieved Dec.~13, 2026; archived at \url{https://github.com/oeis/oeisdata/blob/a127d46de33c653c365bc87c6eea87620fd4dba7/seq/A355/A355350.seq}).
+
+\bibitem{Hanna355360}
+P.~D.~Hanna,
+\emph{Sequence A355360 in The On-Line Encyclopedia of Integer Sequences}
+(authored July~19, 2022; approved \texttt{revision = 7}, \texttt{2022-07-20}),
+\url{https://oeis.org/A355360} (retrieved Dec.~13, 2026; archived at \url{https://github.com/oeis/oeisdata/blob/a127d46de33c653c365bc87c6eea87620fd4dba7/seq/A355/A355360.seq}).
+
+\bibitem{Hirschhorn85}
+M.~D.~Hirschhorn,
+\emph{A simple proof of Jacobi's two-square theorem},
+Amer. Math. Monthly \textbf{92} (1985), no.~8, 579--580.
+\href{https://doi.org/10.1080/00029890.1985.11971686}{doi:10.1080/00029890.1985.11971686}
+
+\bibitem{Hirschhorn17}
+M.~D.~Hirschhorn,
+\emph{The Power of $q$: A Personal Journey},
+Developments in Mathematics, vol.~49, Springer, Cham (2017).
+\href{https://doi.org/10.1007/978-3-319-57762-3}{doi:10.1007/978-3-319-57762-3}
+
+\bibitem{Jacobi29}
+C.~G.~J.~Jacobi,
+\emph{Fundamenta Nova Theoriae Functionum Ellipticarum},
+Fratres Borntraeger, Regiomonti (1829), Sec.~64, pp.~182--183, and Sec.~66, Eq.~(5), p.~185, and Eq.~(7), p.~186.
+
+\bibitem{LLO26}
+K.~Lau, S.~Lee, and K.~Ono,
+\emph{Formalized $q$-series: The Rogers--Ramanujan Identities and Beyond},
+preprint (version~3, Aug.~14, 2026),
+\href{https://doi.org/10.48550/arXiv.2607.01544}{doi:10.48550/arXiv.2607.01544} (\href{https://arxiv.org/abs/2607.01544v3}{arXiv:2607.01544v3});
+Lean~4 modules \url{https://github.com/AxiomMath/RogersRamanujan/blob/dd2ad2fe532b84a189812a30e3d3aec15a87eb60/RogersRamanujan/NumberTheory/QTheory/JacobiTriangular.lean} and \texttt{JacobiTripleProduct/Basic.lean}, and archive \url{https://github.com/AxiomMath/RogersRamanujan-artifacts/blob/c85c657fdcf7f523b0686f815bf6d92da370f36e/jacobi-identity/problem.lean}.
+
+\bibitem{Math0A355360}
+Foundation-0 (\texttt{Foundation-0/\allowbreak math0}),
+\emph{Columns $1$ and $2$ of the theta-series triangle A355360 are $P(x)^3$ and $2 P(x)^6$}
+(Oct.~29, 2026; \texttt{results/\allowbreak oeis-\allowbreak a355360} and \texttt{lean/\allowbreak Math0/\allowbreak Frontier/\allowbreak OEIS/\allowbreak A355360.\allowbreak lean}),
+\url{https://github.com/Foundation-0/math0/blob/9d3d4159419c3ceda50506518ee58d71f225465b/lean/Math0/Frontier/OEIS/A355360.lean}.
+
+\bibitem{Mathlib20}
+The mathlib Community (including W.~Wang et al., \texttt{Mathlib.Combinatorics.Enumerative.Pentagonal}),
+\emph{The Lean mathematical library},
+in \emph{Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, ACM, New York (2020), 367--381,
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824};
+\texttt{leanprover-community/mathlib4} \texttt{v4.36.0} (commit \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842}).
+
+\bibitem{Mizuno26}
+Y.~Mizuno (\texttt{yuma-mizuno/KR-mod9-lean}),
+\emph{Cubic Jacobi $3$-dissection for Kanade--Russell modulo-$9$ identities},
+Lean~4 module \texttt{KanadeRussell/\allowbreak Product/\allowbreak JacobiCube.\allowbreak lean} (2026),
+\url{https://github.com/yuma-mizuno/KR-mod9-lean/blob/f8612fcd96454690967ad04daf4fd9a1c2acbe77/KanadeRussell/Product/JacobiCube.lean}.
+
+\bibitem{Ramanujan16}
+S.~Ramanujan,
+\emph{On certain arithmetical functions},
+Trans. Cambridge Philos. Soc. \textbf{22} (1916), no.~9, 159--184.
+
+\bibitem{RamanujanLean26}
+\texttt{tomdif/RamanujanLean},
+\emph{Conditional Jacobi cube reduction and degree-$< 48$ certificate \texttt{RamanujanTau/\allowbreak MockTheta5JacobiCube.\allowbreak lean}} (2026),
+\url{https://github.com/tomdif/RamanujanLean/blob/f80eda88cfdc573ab50c1ccb0c67d41796da489c/RamanujanTau/MockTheta5JacobiCube.lean}.
+
+\bibitem{Rothe11}
+H.~A.~Rothe,
+\emph{Systematisches Lehrbuch der Arithmetik},
+J.~A.~Barth, Leipzig (1811), Vorrede, p.~xxix.
+
+\bibitem{Sambale23}
+B.~Sambale,
+\emph{An invitation to formal power series},
+Jahresber. Dtsch. Math.-Ver. \textbf{125} (2023), 3--69, Theorem~4.9 and Remark~4.10
+(\href{https://arxiv.org/abs/2205.00879}{arXiv:2205.00879}, Sec.~5).
+
+\bibitem{Sharma26}
+R.~Sharma,
+\emph{An Andrews--Gordon-type identity of Kanade, Russell, Tsuchioka and Warnaar: a proof for every level, fully formalized in Lean},
+Zenodo preprint (Nov.~27, 2026),
+\href{https://doi.org/10.5281/zenodo.24580916}{doi:10.5281/zenodo.24580916};
+Lean~4 module \url{https://github.com/raghavs1729/Research-Math/blob/2fbe0ded702af68698f28916cbdf5a5f3521caef/2026-11-number-theory-q-series/lean/lean-krtw/KRTW/JTP.lean} (and \texttt{lean-nahm/Nahm/JTP.lean}).
+
+\bibitem{Sloane000716}
+N.~J.~A.~Sloane,
+\emph{Sequence A000716 in The On-Line Encyclopedia of Integer Sequences}
+(\texttt{revision = 130}, \texttt{2026-07-18}),
+\url{https://oeis.org/A000716} (archived at \url{https://github.com/oeis/oeisdata/blob/a127d46de33c653c365bc87c6eea87620fd4dba7/seq/A000/A000716.seq}).
+
+\bibitem{Wilson023005}
+D.~W.~Wilson,
+\emph{Sequence A023005 in The On-Line Encyclopedia of Integer Sequences}
+(\texttt{revision = 37}, \texttt{2025-09-16}),
+\url{https://oeis.org/A023005} (archived at \url{https://github.com/oeis/oeisdata/blob/a127d46de33c653c365bc87c6eea87620fd4dba7/seq/A023/A023005.seq}).
+
+\end{thebibliography}
+
+\end{document}

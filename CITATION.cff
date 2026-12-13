@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this formalization or paper, please cite it as below."
+title: "Paul D. Hanna's Jacobi-Partition Conjectures and Higher-Column Divisor-Sum Convolutions for OEIS A355350"
+type: software
+version: "1.0.0"
+date-released: "2026-12-13"
+license: "Apache-2.0"
+repository-code: "https://github.com/lflowers01/oeis-a355350"
+authors:
+  - family-names: "Flowers"
+    given-names: "Lucas Daniel"
+    affiliation: "Purdue University"
+    email: "flower58@purdue.edu"
+keywords:
+  - "colored partitions"
+  - "Jacobi cube identity"
+  - "formal power series"
+  - "quasimodular divisor sums"
+  - "OEIS A355350"
+  - "Lean 4"
+  - "Mathlib"
+preferred-citation:
+  type: article
+  title: "Resolution of Paul D. Hanna's Jacobi-Partition Conjectures and Higher-Column Quasimodular Divisor-Sum Formulas for OEIS A355350"
+  authors:
+    - family-names: "Flowers"
+      given-names: "Lucas Daniel"
+  year: 2026
+  url: "https://github.com/lflowers01/oeis-a355350"
+  notes: "Co-released in paper/oeis-a355350.pdf inside this repository snapshot (staged locally for public GitHub release at https://github.com/lflowers01/oeis-a355350 at the submitted commit SHA prior to Palomar intake)."

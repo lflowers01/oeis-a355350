@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "OeisA355350.hanna_series_exists_unique",
+    "OeisA355350.hanna_conjecture_C1",
+    "OeisA355350.hanna_conjecture_C2",
+    "OeisA355350.hanna_param_series_exists_unique",
+    "OeisA355350.hanna_param_conjecture_C1",
+    "OeisA355350.hanna_param_conjecture_C2",
+    "OeisA355350.hanna_column_3_sigma1",
+    "OeisA355350.hanna_column_4_sigma1",
+    "OeisA355350.hanna_column_5_sigma1",
+    "OeisA355350.pairedBinomSeries_exists_operatorPoly",
+    "OeisA355350.jacobi_cube_identity",
+    "OeisA355350.hanna_initial_values"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

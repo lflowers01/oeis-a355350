@@ -1,0 +1,575 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/99c678e569c7c4c0772db297c5ddd5e4c9b6322e/schema/v0.4.schema.json
+version: "v0.4"
+
+project:
+  name: "Paul D. Hanna's Jacobi-Partition Conjectures and Higher-Column Divisor-Sum Convolutions for OEIS A355350"
+  description: >-
+    In OEIS A355350 (June 2022), Paul D. Hanna defined the integer triangle T(n, k) via the
+    bi-infinite formal power series equation x y = ∑_{m ∈ ℤ} (-1)^m x^(m(m+1)/2) A(x, y)^m
+    and conjectured that T(n, 1) = p₃(n - 1) (OEIS A000716, Conjecture C.1) for n ≥ 1 and
+    T(n, 2) = p₆(n - 2) (OEIS A023005, Conjecture C.2) for n ≥ 2. More generally, for each
+    r ∈ ℤ, let x y A_r(x, y)^r = ∑_{m ∈ ℤ} (-1)^m x^(m(m+1)/2) A_r(x, y)^m in ℤ⟦x, y⟧. This
+    Lean 4 (v4.36.0, Mathlib v4.36.0) formalization establishes existence and uniqueness of a
+    unit solution A_r(x, y) ∈ ℤ⟦x, y⟧ for every r ∈ ℤ (including r = 0 for OEIS A355350),
+    proves Conjectures (C.1) and (C.2) together with the universal formulas T_r(n, 1) =
+    p₃(n - 1) and T_r(n, 2) = (r + 1) p₆(n - 2) across all r ∈ ℤ (recovering at r = 1 in
+    ℤ⟦x, y⟧ the all-row recursive Column-1 and Column-2 identities for OEIS A355360 proved
+    via modulo-y³ reduction in Foundation-0/math0), checks the 15 triangular entries across
+    0 ≤ k ≤ n ≤ 4 plus T(0, 1) = 0 (including T(4, 3) = 10, compared with p₉(1) = 9 via
+    coloredPartitionCount_nine_one and T_four_three_ne_p9_one in A355350/Audit.lean), proves for
+    binomial order j ≥ 1 (j ∈ ℕ) the scaled integer-polynomial operator reduction
+    (2^(j-1) j!) S_j(x) = P_j(x d/dx) S₁(x) with deg P_j ≤ ⌊(j - 1)/2⌋ (a direct
+    odd-falling-factorial Lean proof of a sufficient integer scaling for a consequence of the
+    Euler-operator formulas of Andrews and Rose, 2013, whose Corollary 2 already clears
+    denominators after multiplying by j!), derives exact σ₁-convolution formulas for Columns 3,
+    4, and 5 of OEIS A355350,
+    and includes a Mathlib PowerSeries ℤ proof of Jacobi's classical 1829 cube identity
+    building on Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries (with no mathematical
+    or formalization priority claimed).
+  authors:
+    - "Lucas Daniel Flowers"
+  responsible_maintainers:
+    - "Lucas Daniel Flowers"
+  license: "Apache-2.0"
+
+classification:
+  arxiv:
+    - "math.NT"
+    - "math.CO"
+  msc2020:
+    - "11P81"
+    - "05A17"
+    - "05A15"
+    - "11F11"
+    - "68V20"
+
+sources:
+  - title: "Resolution of Paul D. Hanna's Jacobi-Partition Conjectures and Higher-Column Quasimodular Divisor-Sum Formulas for OEIS A355350"
+    authors:
+      - "Lucas Daniel Flowers"
+    id: "paper/oeis-a355350.pdf"
+    type: "paper"
+    location: "paper/oeis-a355350.pdf (LaTeX source paper/oeis-a355350.tex): existence/uniqueness part of Theorem 1.1, coefficient parts of Theorem 1.2 and Theorem 1.3(ii), existence statement of Theorem 1.3(i), cube identity part of Proposition 3.2 over ℤ, and rows 0 ≤ n ≤ 4 of Table 1 (normalization/triangularity in Theorem 1.1, generating-series identities, explicit operatorPoly, commutative-ring and logarithmic-derivative parts of Proposition 3.2, and coloredPartitionCount_nine_one / T_four_three_ne_p9_one are proved in unselected A355350/*.lean modules)"
+    relationship: "formalizes"
+    author_endorsement: "participated"
+    note: >-
+      Companion research manuscript co-released inside this repository snapshot (13 December
+      2026; not a prior external publication) staged for public GitHub release at
+      https://github.com/lflowers01/oeis-a355350 at the submitted commit SHA prior to Palomar
+      intake. comparator.json audits the 12 main theorems in Challenge.lean and Solution.lean,
+      supporting modules in A355350/ prove the companion ring/derivative/generating-series
+      lemmas, and Proposition 4.1 (r = 0 all-k column recurrence) and Corollary 4.2 (Ramanujan
+      σ₁, σ₃ linear reformulation of Column 5) in paper/oeis-a355350.pdf and
+      paper/oeis-a355350.md are informal companion statements proved in the manuscript and
+      checked through n = 28, k = 6 by verify/check_a355350.py.
+  - title: "Sequence A355350 in The On-Line Encyclopedia of Integer Sequences"
+    authors:
+      - "Paul D. Hanna"
+    contributors:
+      - name: "N. J. A. Sloane"
+        role: "cross-referenced sequence author (OEIS A000716)"
+      - name: "David W. Wilson"
+        role: "cross-referenced sequence author (OEIS A023005)"
+    id: "https://github.com/oeis/oeisdata/blob/a127d46de33c653c365bc87c6eea87620fd4dba7/seq/A355/A355350.seq"
+    type: "web discussion"
+    location: "Formula (1), Formula (2), PARI row-by-row recursion, and Conjectures (C.1)-(C.2) in seq/A355/A355350.seq (oeis/oeisdata commit a127d46de33c653c365bc87c6eea87620fd4dba7; live entry https://oeis.org/A355350 retrieved 2026-12-13 at revision = 7, timestamp 2022-06-30T10:39:21-04:00)"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      Attributed source of the defining equation Formula (1), the Jacobi triple product
+      specialization Formula (2), Hanna's empirical row-by-row PARI recursion, and Conjectures
+      (C.1) and (C.2) (referencing OEIS A000716 at seq/A000/A000716.seq and OEIS A023005 at
+      seq/A023/A023005.seq in oeis/oeisdata@a127d46de33c653c365bc87c6eea87620fd4dba7). Short
+      integer-prefix numerical fixtures (12 terms of A000716, 11 terms of A023005, and 66 terms
+      of A355350 rows 0..10) are transcribed in verify/check_a355350.py for convention testing,
+      while full OEIS entry text (CC BY-SA 4.0) is not redistributed in this Apache-2.0
+      repository, and no priority assertion is inferred from OEIS metadata.
+  - title: "Sequence A355360 in The On-Line Encyclopedia of Integer Sequences"
+    authors:
+      - "Paul D. Hanna"
+    id: "https://github.com/oeis/oeisdata/blob/a127d46de33c653c365bc87c6eea87620fd4dba7/seq/A355/A355360.seq"
+    type: "web discussion"
+    location: "Defining equation x y A(x, y) = ∑_{n ∈ ℤ} (-1)^n x^(n(n+1)/2) A(x, y)^n and column conjectures in seq/A355/A355360.seq (oeis/oeisdata commit a127d46de33c653c365bc87c6eea87620fd4dba7; live entry https://oeis.org/A355360 authored 2022-07-19, revision = 7, 2022-07-20)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Sibling r = 1 entry whose all-row recursive k = 1, 2 conjectures were proved via modulo-y³
+      quotient reduction in Foundation-0/math0 (2026-10-29) and are recovered inside bivariate
+      ℤ⟦x, y⟧ by specializing hanna_param_conjecture_C1 and hanna_param_conjecture_C2 to r = 1.
+  - title: "Fundamenta Nova Theoriae Functionum Ellipticarum"
+    authors:
+      - "Carl Gustav Jacob Jacobi"
+    id: "Jacobi 1829, Fratres Borntraeger, Regiomonti"
+    type: "book"
+    location: "Section 66, Equation (5), p. 185, and Equation (7), p. 186 (1829; bilateral triple product in Section 64, pp. 182-183)"
+    relationship: "adapts"
+    author_endorsement: "n/a"
+    note: >-
+      Classical source of Jacobi's cube identity ∏_{n ≥ 1} (1 - q^n)³ = ∑_{m ≥ 0} (-1)^m
+      (2m + 1) q^(m(m+1)/2), formalized over PowerSeries ℤ in jacobi_cube_identity (and over
+      arbitrary commutative rings in A355350/JacobiCube.lean) without priority claim.
+  - title: "Systematisches Lehrbuch der Arithmetik"
+    authors:
+      - "Heinrich August Rothe"
+    id: "Rothe 1811, J. A. Barth, Leipzig"
+    type: "book"
+    location: "Vorrede, p. xxix (1811)"
+    relationship: "adapts"
+    author_endorsement: "n/a"
+    note: >-
+      Classical source stating the finite q-binomial polynomial identity (not Jacobi's triple
+      product), adapted in univariate polynomial form inside A355350/JacobiCube.lean to prove
+      Jacobi's cube identity without Laurent series.
+  - title: "Introductio in Analysin Infinitorum"
+    authors:
+      - "Leonhard Euler"
+    id: "Euler 1748, Tomus Primus, M.-M. Bousquet, Lausanne"
+    type: "book"
+    location: "Caput XVI (1748)"
+    relationship: "adapts"
+    author_endorsement: "n/a"
+    note: >-
+      Classical infinite-product partition generating function and divisor-sum logarithmic
+      derivative adapted in A355350/JacobiCube.lean and A355350/ColoredPartitions.lean.
+  - title: "A simple proof of Jacobi's triple product identity"
+    authors:
+      - "George E. Andrews"
+    id: "https://doi.org/10.1090/s0002-9939-1965-0171725-x"
+    type: "paper"
+    location: "Proceedings of the American Mathematical Society 16 (1965), 333-334"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Proves Jacobi's triple product from Euler's infinite q-binomial series expansions
+      (whereas A355350/JacobiCube.lean adapts the finite q-binomial polynomial route grounded
+      in Rothe 1811, p. xxix, Cauchy 1843, Hirschhorn 2017, and Grinberg arXiv:2506.00738v2).
+  - title: "An invitation to formal power series"
+    authors:
+      - "Benjamin Sambale"
+    id: "https://arxiv.org/abs/2205.00879"
+    type: "paper"
+    location: "Jahresber. Dtsch. Math.-Ver. 125 (2023), 3-69, Theorem 4.9 and Remark 4.10 (arXiv:2205.00879, Section 5)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Expository formal power series survey deriving Jacobi's triple product via Andrews's
+      1965 Euler-series method and Jacobi's cube identity via Hirschhorn's finite q-binomial
+      lemma.
+  - title: "MacMahon's sum-of-divisors functions, Chebyshev polynomials, and quasi-modular forms"
+    authors:
+      - "George E. Andrews"
+      - "Simon C. F. Rose"
+    id: "https://doi.org/10.1515/crelle.2011.179"
+    type: "paper"
+    location: "Journal für die reine und angewandte Mathematik 676 (2013), 97-103 (arXiv:1010.5769v1, Theorem 1 and Corollaries 2-4)"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior mathematical antecedent expressing MacMahon's generalized divisor-sum series A_k(q)
+      via degree-k Euler differential operators on (q; q)_∞³ and proving quasimodularity;
+      combining Corollary 2 with the MacMahon change of basis already gives an integer-coefficient
+      operator after multiplying by r! (since each (2j + 1)! divides r!, whereas r = 3 shows some
+      denominator clearing is needed). Theorem 1.3(i) (pairedBinomSeries_exists_operatorPoly)
+      gives a direct Lean 4 proof of the sufficient scaling 2^(r-1) r! via odd falling factorials.
+  - title: "On certain arithmetical functions"
+    authors:
+      - "Srinivasa Ramanujan"
+    id: "Ramanujan 1916, Trans. Cambridge Philos. Soc. 22 (1916), no. 9, 159-184"
+    type: "paper"
+    location: "Transactions of the Cambridge Philosophical Society 22 (1916), no. 9, 159-184"
+    relationship: "background"
+    author_endorsement: "n/a"
+    note: >-
+      Classical source of the Eisenstein divisor-sum convolution identity 12 Σ₁² = 5 Σ₃ - 6 θΣ₁
+      + Σ₁ used in informal Corollary 4.2.
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Enumerative/Pentagonal/PowerSeries.lean"
+    relationship: "builds-on"
+    note: >-
+      Pinned Mathlib v4.36.0 module by Weiyi Wang et al. (commit
+      fc4f59e577feb1a4956671bc04ac18aaaf8cd842) providing PowerSeries.pentagonalSeries and
+      PowerSeries.WithPiTopology.hasProd_one_sub_X_pow, imported directly by A355350/JacobiCube.lean
+      to identify the infinite Euler product with pentagonalSeries.
+  - id: "https://github.com/Foundation-0/math0/blob/9d3d4159419c3ceda50506518ee58d71f225465b/lean/Math0/Frontier/OEIS/A355360.lean"
+    relationship: "independent"
+    note: >-
+      Pinned Lean 4 formalization at commit 9d3d4159419c3ceda50506518ee58d71f225465b (with
+      assessment https://github.com/Foundation-0/math0/blob/9d3d4159419c3ceda50506518ee58d71f225465b/results/oeis-a355360/README.md,
+      dated 2026-10-29) proving the all-row recursive Column-1 and Column-2 identities for
+      sibling sequence OEIS A355360 (r = 1) via modulo-y³ quotient reduction in ℤ[y]/(y³) and
+      an internal modulo-X^(n+1) Jacobi cube congruence jacobi_cg (while recording "A355350:
+      same column conjectures, still open"). This repository shares no code with math0 and
+      proves the implicit bivariate equation in ℤ⟦x, y⟧ via hanna_param_conjecture_C1/C2.
+  - id: "https://github.com/AxiomMath/RogersRamanujan/blob/dd2ad2fe532b84a189812a30e3d3aec15a87eb60/RogersRamanujan/NumberTheory/QTheory/JacobiTriangular.lean"
+    relationship: "independent"
+    note: >-
+      Pinned Lean 4 module by Kenny Lau, Seewoo Lee, and Ken Ono (commit
+      dd2ad2fe532b84a189812a30e3d3aec15a87eb60, preprint https://arxiv.org/abs/2607.01544v3),
+      proving Jacobi's cube identity hasSum_qPochhammerInf_self_pow_three_powerSeries over
+      commutative rings, alongside Jacobi's triple product jacobi_triple_product in
+      RogersRamanujan/NumberTheory/QTheory/JacobiTripleProduct/Basic.lean (their separate
+      archive file AxiomMath/RogersRamanujan-artifacts@c85c657fdcf7f523b0686f815bf6d92da370f36e/jacobi-identity/problem.lean
+      is a sorry-placeholder benchmark problem statement).
+  - id: "https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1cb1154052f19f5ca64052e32dc819/PaperLib/NumberTheory/QSeries/ThetaAsymptotics.lean"
+    relationship: "independent"
+    note: >-
+      Pinned Lean 4 module (commit 6fbdced1be1cb1154052f19f5ca64052e32dc819) proving
+      PowerSeries.pentagonalSeries_cube_eq_jacobiCubeSeries and
+      QSeries.tsum_neg_one_pow_mul_odd_pow_tri_eq_qPochhammerInf_cube (Jacobi's cube identity;
+      does not state Euler's -3 Σ₁ logarithmic derivative).
+  - id: "https://github.com/primaryhosting/brockian-mathematics/blob/29426ff65b6f1fd68d594e529632eb79b5be3089/aristotle/best_proofs/Brockian_Ramanujan7_qb_succ_succ.lean"
+    relationship: "independent"
+    note: >-
+      Pinned complete sorry-free Lean 4 proof (commit 29426ff65b6f1fd68d594e529632eb79b5be3089,
+      line 1224) establishing Brockian.Ramanujan7.jacobi_cube (JJ = EE ^ 3) over coefficient
+      ring PowerSeries (ZMod 7) for Ramanujan's mod-7 partition congruence.
+  - id: "https://github.com/facebookresearch/atlas-lean/blob/24c77411d37f17e76626a2f859fddc562bb36fcd/MathlibExt/NumberTheory/ModularForms/JacobiTheta/JacobiCubeEulerProduct.lean"
+    relationship: "independent"
+    note: >-
+      Pinned Lean 4 module (commit 24c77411d37f17e76626a2f859fddc562bb36fcd) proving the
+      complex-disc analytic Euler-product cube identity jacobi_cube_euler_product_hasSum
+      (‖q‖ < 1 in ℂ).
+  - id: "https://github.com/yuma-mizuno/KR-mod9-lean/blob/f8612fcd96454690967ad04daf4fd9a1c2acbe77/KanadeRussell/Product/JacobiCube.lean"
+    relationship: "independent"
+    note: >-
+      Pinned Lean 4 module by Yuma Mizuno (commit f8612fcd96454690967ad04daf4fd9a1c2acbe77)
+      proving the cubic 3-dissection identity jacobi_cube_a2 (cubeCoeff_zero, cubeCoeff_one,
+      cubeCoeff_two) for topologically nilpotent elements.
+  - id: "https://github.com/raghavs1729/Research-Math/blob/2fbe0ded702af68698f28916cbdf5a5f3521caef/2026-11-number-theory-q-series/lean/lean-krtw/KRTW/JTP.lean"
+    relationship: "independent"
+    note: >-
+      Pinned Lean 4 module by Raghav Sharma (commit 2fbe0ded702af68698f28916cbdf5a5f3521caef,
+      preprint https://doi.org/10.5281/zenodo.24580916) proving Jacobi's triple product
+      specialization jtp_theta (together with jtp_gen in
+      2026-11-number-theory-q-series/lean/lean-nahm/Nahm/JTP.lean; triple product rather than
+      the cube identity).
+  - id: "https://isa-afp.org/release/afp-Theta_Functions-2026-10-26.tar.gz"
+    relationship: "independent"
+    note: >-
+      Dated Isabelle/HOL Archive of Formal Proofs release archive for Theta_Functions by Manuel
+      Eberl (release 2026-10-26; entry https://www.isa-afp.org/entries/Theta_Functions.html,
+      published Dec. 2, 2024; see also Eberl, Li, and Paulson, ITP 2026,
+      https://doi.org/10.4230/LIPIcs.ITP.2026.23), proving Jacobi's triple product and
+      theta-derivative cube identity.
+  - id: "https://github.com/tomdif/RamanujanLean/blob/f80eda88cfdc573ab50c1ccb0c67d41796da489c/RamanujanTau/MockTheta5JacobiCube.lean"
+    relationship: "independent"
+    note: >-
+      Pinned sorry-free Lean 4 file (commit f80eda88cfdc573ab50c1ccb0c67d41796da489c) proving
+      the conditional coefficient reduction MockTheta5.JTP.jacobi_cube_identity_of_coeff and
+      the finite decide +kernel certificate MockTheta5.JTP.Rung2.jacobi_cube_rung2 through
+      degrees below 48.
+
+status:
+  scope: >-
+    comparator.json audits 12 declarations in Challenge.lean against Solution.lean (zero sorry,
+    zero native_decide, standard axioms propext, Classical.choice, and Quot.sound only):
+    bivariate existence and uniqueness in ℤ⟦x, y⟧ for OEIS A355350 and the all-r family
+    (hanna_series_exists_unique, hanna_param_series_exists_unique), Hanna's Conjectures (C.1)
+    and (C.2) plus universal r ∈ ℤ Column-1 and Column-2 identities (hanna_conjecture_C1,
+    hanna_conjecture_C2, hanna_param_conjecture_C1, hanna_param_conjecture_C2), exact
+    σ₁-convolution formulas for Columns 3, 4, and 5 (hanna_column_3_sigma1,
+    hanna_column_4_sigma1, hanna_column_5_sigma1), the scaled integer-polynomial operator
+    reduction for binomial order r ≥ 1 in ℕ (pairedBinomSeries_exists_operatorPoly), Jacobi's
+    classical 1829 cube identity over PowerSeries ℤ (jacobi_cube_identity, building on
+    Mathlib's Pentagonal.PowerSeries without priority claim), and the 16-value initial check
+    across 0 ≤ n ≤ 4 (15 triangular entries plus T(0, 1) = 0, including T(4, 3) = 10, in
+    hanna_initial_values). Unselected supporting modules in A355350/ prove the general
+    commutative-ring Jacobi cube and logarithmic-derivative identities, automatic normalization
+    A_r(0, 0) = 1, A_r(x, 0) = 1, triangularity T_r(n, k) = 0 (n < k), column generating-series
+    identities, the explicit operatorPoly witness, ColoredPartition ≃ ColoredMultiset, and
+    decide value checks including coloredPartitionCount_nine_one (p₉(1) = 9) and
+    T_four_three_ne_p9_one. Proposition 4.1 (r = 0 all-k column recurrence)
+    and Corollary 4.2 (Ramanujan σ₁, σ₃ rewrite for Column 5) in paper/oeis-a355350.pdf and
+    paper/oeis-a355350.md are informal manuscript companions verified through n = 28, k = 6 by
+    verify/check_a355350.py.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "OeisA355350.hanna_series_exists_unique"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_conjecture_C1"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_conjecture_C2"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_param_series_exists_unique"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_param_conjecture_C1"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_param_conjecture_C2"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_column_3_sigma1"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_column_4_sigma1"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_column_5_sigma1"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.pairedBinomSeries_exists_operatorPoly"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.jacobi_cube_identity"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+    - declaration: "OeisA355350.hanna_initial_values"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "gemini-4-carbon"
+      framework: "Google Antigravity (T3 Code)"
+      tool_setup: >-
+        Google Antigravity (gemini-4-carbon, Google DeepMind) running in T3 Code under the
+        direction of Lucas Daniel Flowers conducted candidate screening, literature and
+        code-forge prior-art sweeps, mathematical proof derivations, standalone Python
+        verification (verify/check_a355350.py), Lean 4 (v4.36.0) formalization, manuscript
+        preparation, and isolated read-only subagent checks.
+    - method: "agent"
+      models:
+        - "gemini-4-neon"
+      framework: "Google Antigravity (T3 Code)"
+      tool_setup: >-
+        Google Antigravity (gemini-4-neon, Google DeepMind) performed an independent
+        second-model read-only prior-art and scope check across registries, OEIS, scholarly
+        indexes, and GitHub.
+    - method: "agent"
+      models:
+        - "gpt-6.2-sol"
+      framework: "OpenAI Codex CLI"
+      tool_setup: >-
+        OpenAI Codex CLI (gpt-6.2-sol, OpenAI) performed cross-family read-only pre-submission
+        AI editorial review of the local repository tree prior to public GitHub push.
+  notes: >-
+    AI assistance was material across candidate screening, prior-art sweeps, proof
+    construction, Lean 4 formalization, manuscript drafting, and pre-submission AI review.
+    Lucas Daniel Flowers directed the research, set the verification gates, and takes full
+    responsibility as the sole human author and maintainer; no AI system is listed in
+    project.authors or project.responsible_maintainers.
+
+fidelity:
+  divergences: >-
+    (1) Unit-group bivariate power-series encoding and Classical.epsilon selection: Hanna writes
+    x y = ∑_{n ∈ ℤ} (-1)^n x^(n(n+1)/2) A(x, y)^n formally and provides an imperative PARI
+    row-by-row recursion, whereas Challenge.lean encodes A ∈ MvPowerSeries (Fin 2) ℤ via
+    existence of a unit u : (MvPowerSeries (Fin 2) ℤ)ˣ casting to A such that HasSum
+    (hannaTerm u) (mvX * mvY * (u ^ r : MvPowerSeries (Fin 2) ℤ)) holds in
+    MvPowerSeries.WithPiTopology, and defines hannaSeries and hannaParamSeries r using
+    Classical.epsilon (justified by hanna_series_exists_unique and
+    hanna_param_series_exists_unique); neither pairing nor A(0, 0) = 1 is built into the
+    statement, constantCoeff_eq_one_of_isHannaParamSeries proves A(0, 0) = 1 automatically, and
+    verify/check_a355350.py checks rows 0..10 (66 entries) against the published OEIS triangle
+    (the repository does not formalize an all-row equivalence theorem against Hanna's PARI
+    program or math0's polynomial-list recursive encoding).
+    (2) Triangular exponent .toNat cast: hannaTerm uses triExp (m : ℤ) : ℕ :=
+    (m * (m + 1) / 2).toNat, and natCast_triExp proves (triExp m : ℤ) = m * (m + 1) / 2 for
+    all m : ℤ without truncation.
+    (3) Fin r-tuple ColoredPartition model and guarded ℕ subtraction: Challenge.lean defines
+    ColoredPartition r n as {p : Fin r → Σ m : ℕ, Nat.Partition m // ∑ i, (p i).1 = n},
+    proved constructively equivalent to r-colored positive-part multisets (ColoredMultiset r n)
+    by coloredPartitionEquivMultiset in A355350/Audit.lean; hypotheses n ≥ k and r ∈ Icc 1
+    (n - k) guard all ℕ subtractions against truncation.
+    (4) Cleared-denominator Column-5 and scaled operator-polynomial formulations:
+    hanna_column_5_sigma1 clears denominators via 10 * T n 5 for n ≥ 5, and
+    pairedBinomSeries_exists_operatorPoly takes a nonnegative binomial-order index r : ℕ with
+    1 ≤ r (distinct from the integer parameter r : ℤ of IsHannaParamSeries), clearing
+    (2^(r - 1) * r!) in (2^(r - 1) * r!) • pairedBinomSeries r =
+    (aeval (eulerThetaEnd ℤ) P) (pairedBinomSeries 1) with P.natDegree ≤ (r - 1) / 2 and
+    stating existence ∃ P : Polynomial ℤ while A355350/HigherColumns.lean supplies the explicit
+    witness operatorPoly r.
+    (5) Comparator-selected theorem boundaries vs. supporting Lean modules:
+    hanna_series_exists_unique and hanna_param_series_exists_unique state ∃! A, while
+    A_r(0, 0) = 1, A_r(x, 0) = 1, and T_r(n, k) = 0 (n < k) in Theorem 1.1 are proved in
+    A355350/Pairing.lean and A355350/Existence.lean; the column targets in Challenge.lean state
+    coefficient formulas, while generating-series forms live in A355350/Columns.lean;
+    jacobi_cube_identity states the PowerSeries ℤ cube identity (using Mathlib's
+    hasProd_one_sub_X_pow), while the commutative-ring and logarithmic-derivative parts of
+    Proposition 3.2 live in A355350/JacobiCube.lean; and hanna_initial_values states the 15
+    triangular entries (0 ≤ k ≤ n ≤ 4) plus T(0, 1) = 0 (including T(4, 3) = 10), while
+    coloredPartitionCount_nine_one (coloredPartitionCount 9 1 = 9) and
+    T_four_three_ne_p9_one are proved in A355350/Audit.lean.
+    (6) Informal companion scope: Proposition 4.1 (r = 0 all-k column recurrence for k ≥ 2)
+    and Corollary 4.2 (Ramanujan σ₁, σ₃ linear rewrite of Column 5) are proved in
+    paper/oeis-a355350.pdf (and paper/oeis-a355350.md) and verified through n = 28, k = 6 by
+    verify/check_a355350.py, rather than formalized as Lean theorems.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "OpenAI Codex CLI (gpt-6.2-sol)"
+    - "Google Antigravity (gemini-4-neon, independent prior-art check)"
+    - "Google Antigravity (gemini-4-carbon, isolated read-only subagent)"
+  notes: >-
+    Verified locally on Lean v4.36.0 and Mathlib v4.36.0 alongside standalone exact-arithmetic
+    checks in verify/check_a355350.py (--selftest). Google Antigravity (gemini-4-neon)
+    conducted an independent second-model read-only prior-art check, and OpenAI Codex CLI
+    (gpt-6.2-sol) together with isolated Google Antigravity (gemini-4-carbon) subagents
+    performed pre-submission read-only editorial review on the local repository tree prior to
+    public push of https://github.com/lflowers01/oeis-a355350. No human peer review has taken
+    place yet; beyond the cited comparisons above, coverage across unindexed, private,
+    rate-limited, or concurrent work is undetermined, and no priority claim is made.
+
+alignment:
+  namespace: "OeisA355350"
+  statements:
+    - source: >-
+        Paul D. Hanna, OEIS A355350 Formula (1) (June 2022), and paper Theorem 1.1 (r = 0):
+        existence and uniqueness of a unit bivariate power series A(x, y) ∈ ℤ⟦x, y⟧ solving
+        x y = ∑_{m ∈ ℤ} (-1)^m x^(m(m+1)/2) A(x, y)^m.
+      lean: "OeisA355350.hanna_series_exists_unique"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paul D. Hanna, OEIS A355350 Conjecture (C.1) (June 2022), and paper Theorem 1.2:
+        for all n ≥ 1, T(n, 1) = p₃(n - 1) (OEIS A000716).
+      lean: "OeisA355350.hanna_conjecture_C1"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paul D. Hanna, OEIS A355350 Conjecture (C.2) (June 2022), and paper Theorem 1.2:
+        for all n ≥ 2, T(n, 2) = p₆(n - 2) (OEIS A023005).
+      lean: "OeisA355350.hanna_conjecture_C2"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paper Theorem 1.1: for every integer r ∈ ℤ, existence and uniqueness of a unit
+        bivariate power series A_r(x, y) ∈ ℤ⟦x, y⟧ solving
+        x y A_r(x, y)^r = ∑_{m ∈ ℤ} (-1)^m x^(m(m+1)/2) A_r(x, y)^m.
+      lean: "OeisA355350.hanna_param_series_exists_unique"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paper Theorem 1.2: universal Column-1 identity T_r(n, 1) = p₃(n - 1) for every
+        r ∈ ℤ and n ≥ 1.
+      lean: "OeisA355350.hanna_param_conjecture_C1"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paper Theorem 1.2: universal Column-2 identity T_r(n, 2) = (r + 1) p₆(n - 2) for
+        every r ∈ ℤ and n ≥ 2 (recovering at r = 1 in ℤ⟦x, y⟧ the all-row recursive sibling
+        result proved via modulo-y³ reduction in Foundation-0/math0 on OEIS A355360).
+      lean: "OeisA355350.hanna_param_conjecture_C2"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paper Theorem 1.3(ii): exact σ₁-convolution formula for Column 3 of OEIS A355350
+        (n ≥ 3), T(n, 3) = p₉(n - 3) + ∑_{r=1}^{n-3} σ₁(r) p₉(n - 3 - r).
+      lean: "OeisA355350.hanna_column_3_sigma1"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paper Theorem 1.3(ii): exact σ₁-convolution formula for Column 4 of OEIS A355350
+        (n ≥ 4), T(n, 4) = p₁₂(n - 4) + 3 ∑_{r=1}^{n-4} σ₁(r) p₁₂(n - 4 - r).
+      lean: "OeisA355350.hanna_column_4_sigma1"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paper Theorem 1.3(ii): cleared-denominator σ₁-convolution formula for Column 5 of
+        OEIS A355350 (n ≥ 5), 10 T(n, 5) = 10 p₁₅(n - 5) + ∑_{r=1}^{n-5} ((59 + r) σ₁(r) +
+        27 ∑_{j=1}^{r-1} σ₁(j) σ₁(r - j)) p₁₅(n - 5 - r).
+      lean: "OeisA355350.hanna_column_5_sigma1"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Paper Theorem 1.3(i) (existence statement for binomial order r ≥ 1 in ℕ): ∃ P ∈ ℤ[X]
+        with deg P ≤ ⌊(r - 1)/2⌋ and (2^(r-1) r!) S_r(X) = P(X d/dX) S₁(X) (explicit witness
+        operatorPoly r in A355350/HigherColumns.lean).
+      lean: "OeisA355350.pairedBinomSeries_exists_operatorPoly"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        Jacobi (1829, Sec. 66, Eq. 5, p. 185, and Eq. 7, p. 186) and cube-identity part of paper
+        Proposition 3.2 over ℤ: ∏_{n ≥ 1} (1 - X^n)³ = ∑_{m ≥ 0} (-1)^m (2m + 1) X^(m(m+1)/2) in
+        PowerSeries ℤ (general CommRing R and logarithmic-derivative parts in
+        A355350/JacobiCube.lean; no mathematical or formalization priority claimed).
+      lean: "OeisA355350.jacobi_cube_identity"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        OEIS A355350 initial rows (seq/A355/A355350.seq) and paper Table 1: exact 15 triangular
+        entries across 0 ≤ k ≤ n ≤ 4 together with T(0, 1) = 0 (including T(4, 3) = 10;
+        p₉(1) = 9 is proved in coloredPartitionCount_nine_one in A355350/Audit.lean).
+      lean: "OeisA355350.hanna_initial_values"
+      module: "Solution"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib (v4.36.0); Paul D. Hanna (OEIS A355350 and OEIS A355360), N. J. A. Sloane (OEIS
+  A000716), David W. Wilson (OEIS A023005), and The On-Line Encyclopedia of Integer
+  Sequences; Foundation-0/math0 and external Jacobi-identity formalization authors; and
+  Google Antigravity (gemini-4-carbon and gemini-4-neon, Google DeepMind) and OpenAI Codex
+  CLI (gpt-6.2-sol).
