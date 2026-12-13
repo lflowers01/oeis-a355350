@@ -3,7 +3,7 @@
 [![Palomar Mechanical Preflight](https://github.com/lflowers01/oeis-a355350/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/oeis-a355350/actions/workflows/palomar-preflight.yml)
 
 **Author & Maintainer:** Lucas Daniel Flowers (Purdue University, `lflowers01`)  
-**AI Assistance:** Google Antigravity (`gemini-4-carbon`, `gemini-4-neon`) and OpenAI Codex CLI (`gpt-6.2-sol`) — see [Attribution & AI Disclosure](#attribution--ai-disclosure)  
+**AI Co-Investigator & Formalization System:** Google Antigravity (`gemini-4-carbon`, `gemini-4-neon`) and OpenAI Codex CLI (`gpt-6.2-sol`) — see [Attribution & AI Disclosure](#attribution--ai-disclosure)  
 **Paper (PDF):** [`paper/oeis-a355350.pdf`](paper/oeis-a355350.pdf) ([LaTeX source](paper/oeis-a355350.tex))  
 **Toolchain:** Lean `v4.36.0` · Mathlib `v4.36.0` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`) · Zero `sorry` and zero `native_decide` in `Solution.lean`  
 
@@ -111,7 +111,7 @@ All 12 proved theorems in [`Solution.lean`](Solution.lean) depend exclusively on
 
 ## Attribution & AI Disclosure
 
-**Lucas Daniel Flowers** (Purdue University, `flower58@purdue.edu`) is the sole human author and responsible maintainer of this formalization and companion manuscript. **Google Antigravity** (`gemini-4-carbon`, Google DeepMind, running in T3 Code) assisted with candidate screening, literature and code-forge prior-art sweeps, mathematical derivations, standalone Python verification, Lean 4 formalization, manuscript drafting, and isolated read-only subagent checks under the author's direction; **Google Antigravity** (`gemini-4-neon`, Google DeepMind) performed an independent second-model read-only prior-art check; and **OpenAI Codex CLI** (`gpt-6.2-sol`, OpenAI) performed cross-family read-only pre-submission AI editorial review. In compliance with Palomar Registry's human-authorship policy, `project.authors` and `project.responsible_maintainers` in [`formalization.yaml`](formalization.yaml) list only the responsible human author while `automation` and `review` document the automated systems' roles.
+**Lucas Daniel Flowers** (Purdue University, `lflowers01`) is the sole human author and responsible maintainer of this formalization and companion manuscript. **Google Antigravity** (`gemini-4-carbon`, Google DeepMind, running in T3 Code) assisted with candidate screening, literature and code-forge prior-art sweeps, mathematical derivations, standalone Python verification, Lean 4 formalization, manuscript drafting, and isolated read-only subagent checks under the author's direction; **Google Antigravity** (`gemini-4-neon`, Google DeepMind) performed an independent second-model read-only prior-art check; and **OpenAI Codex CLI** (`gpt-6.2-sol`, OpenAI) performed cross-family read-only pre-submission AI editorial review. In compliance with Palomar Registry's human-authorship policy, `project.authors` and `project.responsible_maintainers` in [`formalization.yaml`](formalization.yaml) list only the responsible human author while `automation` and `review` document the automated systems' roles.
 
 ## License
 
