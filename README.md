@@ -1,6 +1,6 @@
 # Lean 4 Proof of Paul D. Hanna's Jacobi-Partition Conjectures for OEIS A355350
 
-[![Palomar Mechanical Preflight](https://github.com/lflowers01/oeis-a355350/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/oeis-a355350/actions/workflows/palomar-preflight.yml)
+[![Palomar Mechanical Preflight](https://github.com/lflowers01/oeis-a355350/actions/workflows/palomar-preflight.yml/badge.svg)](https://github.com/lflowers01/oeis-a355350/actions/workflows/palomar-preflight.yml) [![Palomar registered](https://img.shields.io/badge/Palomar-registered%20%C2%B7%20PALOMAR--2026--12--16--000057-2ea44f)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-16-000057) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25349437.svg)](https://doi.org/10.5281/zenodo.25349437)
 
 **Author & Maintainer:** Lucas Daniel Flowers (Purdue University, `lflowers01`)  
 **AI Co-Investigator & Formalization System:** Google Antigravity (`gemini-4-carbon`, `gemini-4-neon`) and OpenAI Codex CLI (`gpt-6.2-sol`); see [Attribution & AI Disclosure](#attribution--ai-disclosure)  
